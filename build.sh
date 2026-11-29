@@ -25,7 +25,10 @@ cat > $APP/Contents/Info.plist <<PL
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PL
-codesign --force --sign - $APP
+# Sign with a stable identity if one exists: the Keychain ties "Always Allow" to the app's code
+# signature, and an ad-hoc signature changes on every build (-> password prompt on every launch).
+IDENTITY=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development:[^"]*\)".*/\1/p' | head -1)
+codesign --force --sign "${IDENTITY:--}" $APP
 echo "Built $APP"
 
 # Refresh the Desktop copy (quit the running app first so it isn't replaced under its feet)
