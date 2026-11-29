@@ -1,0 +1,9 @@
+import Foundation
+
+struct Track: Hashable {
+    let id: String          // YouTube video id
+    let title: String
+    let channel: String
+    let thumbnail: URL?
+    let uid = UUID()        // unique per list entry (same song can appear twice)
+}
