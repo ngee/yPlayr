@@ -18,6 +18,7 @@ struct ContentView: View {
     @State private var pinned = false
     @State private var keyDraft = ""
     @State private var openList: ListRef?
+    @State private var confirmDelete: UUID?
     @State private var prompt: Prompt?
     @State private var nameText = ""
     @State private var toast: String?
@@ -234,6 +235,20 @@ struct ContentView: View {
     // MARK: Lists tab
 
     @ViewBuilder private var listsView: some View {
+        listsContent
+            .confirmationDialog("Delete this list?", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }), titleVisibility: .visible) {
+                Button("Delete list", role: .destructive) {
+                    if let id = confirmDelete {
+                        if openList == .playlist(id) { openList = nil }
+                        library.deleteList(id); show("List deleted")
+                    }
+                    confirmDelete = nil
+                }
+                Button("Cancel", role: .cancel) { confirmDelete = nil }
+            } message: { Text("The songs themselves are not deleted from YouTube.") }
+    }
+
+    @ViewBuilder private var listsContent: some View {
         if let ref = openList {
             let tracks = library.tracks(of: ref)
             VStack(spacing: 6) {
@@ -247,6 +262,10 @@ struct ContentView: View {
                         .controlSize(.small).disabled(tracks.isEmpty)
                     Button { tracks.forEach { player.enqueue($0) } } label: { Image(systemName: "text.badge.plus") }
                         .controlSize(.small).help("Add all to queue").disabled(tracks.isEmpty)
+                    if case .playlist(let id) = ref {
+                        Button(role: .destructive) { confirmDelete = id } label: { Image(systemName: "trash") }
+                            .controlSize(.small).help("Delete this list")
+                    }
                 }
                 if tracks.isEmpty {
                     Spacer()
@@ -284,7 +303,7 @@ struct ContentView: View {
                     .buttonStyle(.plain)
                     .contextMenu {
                         Button("Rename…") { nameText = pl.name; prompt = .rename(pl.id) }
-                        Button("Delete", role: .destructive) { library.deleteList(pl.id) }
+                        Button("Delete", role: .destructive) { confirmDelete = pl.id }
                     }
                 }
                 Button { nameText = ""; prompt = .newList(nil) } label: {
@@ -326,6 +345,12 @@ struct ContentView: View {
         Button(library.isFavorite(t) ? "Remove from favorites" : "Add to favorites") {
             library.toggleFavorite(t)
             show(library.isFavorite(t) ? "Added to Favorites" : "Removed from Favorites")
+        }
+        if tab == 2, let ref = openList, ref != .forgotten,
+           let i = library.tracks(of: ref).firstIndex(where: { $0.id == t.id }) {
+            Button("Remove from this list", role: .destructive) {
+                library.remove(at: IndexSet(integer: i), from: ref); show("Removed")
+            }
         }
         Menu("Add to list") {
             ForEach(library.playlists) { pl in
