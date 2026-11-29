@@ -16,6 +16,17 @@ Requires Xcode (command-line tools) and macOS 14 or newer.
 
 The first time, right-click the app → Open (it is only ad-hoc signed).
 
+## Versions (git)
+
+The project is a git repository. `v1.0.0` is the golden master (same source as `GoldenMaster/YMusic-1.0.0/`).
+```
+git log --oneline            # history
+git diff                     # what changed since the last commit
+git checkout v1.0.0          # look at the golden master (git checkout main to come back)
+git tag -a v1.0.1 -m "..."   # mark the next release
+```
+Built apps (`YMusic.app`), `.build/` and `GoldenMaster/` are not tracked. The API key never is.
+
 ## YouTube API key
 
 Search needs a free YouTube Data API v3 key (console.cloud.google.com → new project → enable
