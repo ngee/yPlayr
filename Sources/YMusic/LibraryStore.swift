@@ -160,6 +160,7 @@ final class LibraryStore: ObservableObject {
         let n = name.trimmingCharacters(in: .whitespaces)
         let p = Playlist(name: n.isEmpty ? "New list" : n, tracks: tracks)
         playlists.append(p)
+        unfavorite(tracks)
         return p.id
     }
     func rename(_ id: UUID, to name: String) {
@@ -169,7 +170,12 @@ final class LibraryStore: ObservableObject {
     }
     func deleteList(_ id: UUID) { playlists.removeAll { $0.id == id } }
     func add(_ t: Track, to id: UUID) {
-        if let i = playlists.firstIndex(where: { $0.id == id }) { playlists[i].tracks.append(t) }
+        if let i = playlists.firstIndex(where: { $0.id == id }) { playlists[i].tracks.append(t); unfavorite([t]) }
+    }
+    /// Favorites is the "unsorted" pile: once a song is filed into a list it leaves Favorites.
+    private func unfavorite(_ tracks: [Track]) {
+        let ids = Set(tracks.map(\.id))
+        if favorites.contains(where: { ids.contains($0.id) }) { favorites.removeAll { ids.contains($0.id) } }
     }
 
     func name(of ref: ListRef) -> String {
