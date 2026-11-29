@@ -1,0 +1,100 @@
+import Foundation
+
+// Minimal self-test for the non-UI logic. Run with: ./scripts/selftest.sh
+// Uses temporary files only; your real library is never touched.
+
+var failures = 0
+func check(_ ok: Bool, _ what: String) {
+    print(ok ? "  ok   " : "  FAIL ", what)
+    if !ok { failures += 1 }
+}
+
+func track(_ id: String, _ title: String = "T", _ ch: String = "C") -> Track {
+    Track(id: id, title: title, channel: ch, thumbnail: nil)
+}
+
+@MainActor func run() throws {
+    let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("ymusic-selftest-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: tmp) }
+
+    print("Library: save / reload")
+    let f1 = tmp.appendingPathComponent("a.json")
+    let a = LibraryStore(fileURL: f1)
+    a.toggleFavorite(track("fav1")); a.toggleFavorite(track("fav2"))
+    let listID = a.createList("Workout", with: [track("s1"), track("s2")])
+    a.recordSearch("queen"); a.recordSearch("Queen"); a.recordSearch("abba")
+    for _ in 0..<3 { a.recordPlayed(track("loved")) }
+    a.recordPlayed(track("once"))
+    check(a.favorites.count == 2 && a.isFavorite(track("fav1")), "favorites stored")
+    check(a.searches == ["abba", "Queen"], "search history de-duplicated, newest first")
+    check(a.recent.first?.id == "once" && a.recent.count == 2, "recently played newest first, no duplicates")
+    let reloaded = LibraryStore(fileURL: f1)
+    check(reloaded.favorites.count == 2 && reloaded.playlists.first?.tracks.count == 2, "data survives restart")
+    check(reloaded.recent.count == 2 && reloaded.searches.count == 2, "history survives restart")
+
+    print("Library: history cap")
+    let cap = LibraryStore(fileURL: tmp.appendingPathComponent("cap.json"))
+    for i in 0..<130 { cap.recordPlayed(track("x\(i)")) }
+    for i in 0..<40 { cap.recordSearch("q\(i)") }
+    check(cap.recent.count == 100 && cap.recent.first?.id == "x129", "recently played capped at 100")
+    check(cap.searches.count == 30, "search history capped at 30")
+
+    print("Backup: export / import")
+    let data = try a.exportData()
+    let b = LibraryStore(fileURL: tmp.appendingPathComponent("b.json"))
+    b.toggleFavorite(track("fav2")); b.toggleFavorite(track("other"))      // fav2 overlaps
+    let summary = try b.importData(data)
+    check(b.favorites.count == 3, "favorites merged without duplicates (got \(b.favorites.count))")
+    check(b.playlists.count == 1 && b.playlists[0].id == listID && b.playlists[0].name == "Workout", "list restored")
+    check(summary.contains("1 list") && summary.contains("1 favorite"), "summary text: \(summary)")
+    _ = try b.importData(data)
+    check(b.favorites.count == 3 && b.playlists.count == 1 && b.playlists[0].tracks.count == 2, "importing twice changes nothing")
+    check(b.stats["loved"]?.count == 3, "play counts restored")
+    var failed = false
+    do { _ = try b.importData(Data("not json".utf8)) } catch { failed = true }
+    check(failed, "garbage file is rejected")
+    check(b.favorites.count == 3, "library untouched after a failed import")
+
+    print("Forgotten favorites")
+    let g = LibraryStore(fileURL: tmp.appendingPathComponent("g.json"))
+    g.toggleFavorite(track("never-played"))
+    for _ in 0..<4 { g.recordPlayed(track("often")) }
+    g.recordPlayed(track("rare"))
+    let now = Date()
+    check(g.forgotten(now: now).isEmpty == false && g.forgotten(now: now).map(\.id) == ["never-played"],
+          "only never-played favorite qualifies today")
+    let later = now.addingTimeInterval(20 * 86_400)
+    let ids = g.forgotten(now: later).map(\.id)
+    check(ids.first == "often", "after 20 days the often-played song comes first")
+    check(!ids.contains("rare"), "rarely played, not favorited song is not listed")
+
+    print("Lyrics: title cleaning")
+    func split(_ t: String, _ c: String = "Chan") -> (String?, String) { LyricsAPI.split(track("x", t, c)) }
+    check(split("Queen – Bohemian Rhapsody (Official Video Remastered)") == ("Queen", "Bohemian Rhapsody"), "dash + brackets")
+    check(split("Daft Punk - Get Lucky (Official Audio) [HD]") == ("Daft Punk", "Get Lucky"), "audio + HD tags")
+    check(split("Imagine", "John Lennon - Topic") == ("John Lennon", "Imagine"), "channel as artist fallback")
+    check(split("Song | Artist Live").0 == "Song", "pipe separator")
+
+    print("Lyrics: synced parsing")
+    let lrc = "[ar:Queen]\n[00:12.50] Is this the real life?\n[00:07.13]First\n[01:02.00]\n[00:30.00][01:30.00]Chorus"
+    let lines = LyricsAPI.parseLRC(lrc)
+    check(lines.count == 5, "5 timed lines, metadata tag ignored (got \(lines.count))")
+    check(lines.map(\.time) == lines.map(\.time).sorted(), "sorted by time")
+    check(lines.first?.text == "First" && abs((lines.first?.time ?? 0) - 7.13) < 0.001, "first line and time")
+    check(lines.contains { $0.text == "♪" }, "empty line shown as ♪")
+    check(lines.filter { $0.text == "Chorus" }.count == 2, "repeated timestamps expand")
+
+    print("Links")
+    func isPlaylist(_ s: String, _ id: String) -> Bool { if case .playlist(let p)? = YouTubeAPI.parseLink(s) { return p == id }; return false }
+    func isVideo(_ s: String, _ id: String) -> Bool { if case .video(let v)? = YouTubeAPI.parseLink(s) { return v == id }; return false }
+    check(isPlaylist("https://www.youtube.com/playlist?list=PL123abc", "PL123abc"), "playlist link")
+    check(isVideo("https://www.youtube.com/watch?v=fJ9rUzIMcZQ", "fJ9rUzIMcZQ"), "video link")
+    check(isVideo("https://youtu.be/fJ9rUzIMcZQ", "fJ9rUzIMcZQ"), "short link")
+    check(isPlaylist("https://www.youtube.com/watch?v=abc&list=PL999", "PL999"), "video inside playlist -> playlist")
+    check(YouTubeAPI.parseLink("queen bohemian rhapsody") == nil, "plain text is not a link")
+}
+
+MainActor.assumeIsolated { try! run() }
+print(failures == 0 ? "\nALL TESTS PASSED" : "\n\(failures) TEST(S) FAILED")
+exit(failures == 0 ? 0 : 1)
