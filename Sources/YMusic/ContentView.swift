@@ -236,6 +236,9 @@ struct ContentView: View {
 
     @ViewBuilder private var listsView: some View {
         listsContent
+            .onChange(of: library.favorites.isEmpty) { _, empty in
+                if empty && openList == .favorites { openList = nil }   // nothing left to sort: back to the lists
+            }
             .confirmationDialog("Delete this list?", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }), titleVisibility: .visible) {
                 Button("Delete list", role: .destructive) {
                     if let id = confirmDelete {
