@@ -149,9 +149,17 @@ final class LibraryStore: ObservableObject {
 
     // MARK: Favorites
     func isFavorite(_ t: Track) -> Bool { favorites.contains { $0.id == t.id } }
-    func toggleFavorite(_ t: Track) {
-        if let i = favorites.firstIndex(where: { $0.id == t.id }) { favorites.remove(at: i) }
-        else { favorites.insert(t, at: 0) }
+    /// Same video id, or the same title + channel uploaded under another id.
+    static func sameSong(_ a: Track, _ b: Track) -> Bool {
+        func key(_ t: Track) -> String { (t.title + "|" + t.channel).lowercased().trimmingCharacters(in: .whitespacesAndNewlines) }
+        return a.id == b.id || key(a) == key(b)
+    }
+    /// Toggles the favorite. Returns false (and changes nothing) if the song is a duplicate of one already saved.
+    @discardableResult
+    func toggleFavorite(_ t: Track) -> Bool {
+        if let i = favorites.firstIndex(where: { $0.id == t.id }) { favorites.remove(at: i); return true }
+        if favorites.contains(where: { Self.sameSong($0, t) }) { return false }
+        favorites.insert(t, at: 0); return true
     }
 
     // MARK: Lists
@@ -169,8 +177,13 @@ final class LibraryStore: ObservableObject {
         }
     }
     func deleteList(_ id: UUID) { playlists.removeAll { $0.id == id } }
-    func add(_ t: Track, to id: UUID) {
-        if let i = playlists.firstIndex(where: { $0.id == id }) { playlists[i].tracks.append(t); unfavorite([t]) }
+    /// Adds a song to a list. Returns false if the list already has it (it still leaves Favorites).
+    @discardableResult
+    func add(_ t: Track, to id: UUID) -> Bool {
+        guard let i = playlists.firstIndex(where: { $0.id == id }) else { return false }
+        defer { unfavorite([t]) }
+        if playlists[i].tracks.contains(where: { Self.sameSong($0, t) }) { return false }
+        playlists[i].tracks.append(t); return true
     }
     /// Favorites is the "unsorted" pile: once a song is filed into a list it leaves Favorites.
     private func unfavorite(_ tracks: [Track]) {

@@ -343,7 +343,7 @@ struct ContentView: View {
     @ViewBuilder private func trackMenu(_ t: Track) -> some View {
         Button("Add to queue") { player.enqueue(t); show("Added to queue") }
         Button(library.isFavorite(t) ? "Remove from favorites" : "Add to favorites") {
-            library.toggleFavorite(t)
+            if !library.toggleFavorite(t) { show("Already in Favorites"); return }
             show(library.isFavorite(t) ? "Added to Favorites" : "Removed from Favorites")
         }
         if tab == 2, let ref = openList, ref != .forgotten,
@@ -354,7 +354,9 @@ struct ContentView: View {
         }
         Menu("Add to list") {
             ForEach(library.playlists) { pl in
-                Button(pl.name) { library.add(t, to: pl.id); show("Added to “\(pl.name)”") }
+                Button(pl.name) {
+                    show(library.add(t, to: pl.id) ? "Added to “\(pl.name)”" : "Already in “\(pl.name)”")
+                }
             }
             if !library.playlists.isEmpty { Divider() }
             Button("New list…") { nameText = ""; prompt = .newList(t) }
@@ -371,7 +373,7 @@ struct ContentView: View {
             }
             Spacer()
             if playing { Image(systemName: "waveform").foregroundStyle(theme.color) }
-            Button { library.toggleFavorite(t) } label: {
+            Button { if !library.toggleFavorite(t) { show("Already in Favorites") } } label: {
                 Image(systemName: library.isFavorite(t) ? "heart.fill" : "heart")
                     .foregroundStyle(library.isFavorite(t) ? Color.red : Color.secondary)
             }.buttonStyle(.plain).help("Favorite")

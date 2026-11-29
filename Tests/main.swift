@@ -9,8 +9,8 @@ func check(_ ok: Bool, _ what: String) {
     if !ok { failures += 1 }
 }
 
-func track(_ id: String, _ title: String = "T", _ ch: String = "C") -> Track {
-    Track(id: id, title: title, channel: ch, thumbnail: nil)
+func track(_ id: String, _ title: String? = nil, _ ch: String = "C") -> Track {
+    Track(id: id, title: title ?? id, channel: ch, thumbnail: nil)
 }
 
 @MainActor func run() throws {
@@ -32,6 +32,14 @@ func track(_ id: String, _ title: String = "T", _ ch: String = "C") -> Track {
     let reloaded = LibraryStore(fileURL: f1)
     check(reloaded.favorites.count == 2 && reloaded.playlists.first?.tracks.count == 2, "data survives restart")
     check(reloaded.recent.count == 2 && reloaded.searches.count == 2, "history survives restart")
+
+    print("Duplicates")
+    let dd = LibraryStore(fileURL: tmp.appendingPathComponent("dup.json"))
+    dd.toggleFavorite(track("v1", "Song", "Band"))
+    check(dd.toggleFavorite(track("v2", "song", "band")) == false && dd.favorites.count == 1, "same song under another id is not favorited twice")
+    let dl = dd.createList("L")
+    check(dd.add(track("v3", "Song", "Band"), to: dl) == true && dd.playlists[0].tracks.count == 1, "song added to list")
+    check(dd.add(track("v3", "Song", "Band"), to: dl) == false && dd.playlists[0].tracks.count == 1, "song not added to a list twice")
 
     print("Library: history cap")
     let cap = LibraryStore(fileURL: tmp.appendingPathComponent("cap.json"))
