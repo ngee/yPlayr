@@ -15,16 +15,31 @@ ln -s /Applications "$STAGE/Applications"
 cat > "$STAGE/Read me first.txt" <<TXT
 yPlayr $VERSION for macOS (14 or newer)
 
+ABOUT
+yPlayr is a small, quiet companion for the music you already love on YouTube. There is no need to open
+YouTube in a browser: you search for a song, press play, and let it run from a tiny player in the corner of
+your screen. Build a queue, keep your favorites, group songs into your own lists, read the lyrics, set a
+sleep timer, and roll the window up when you just want the music.
+
+The sound still comes from YouTube's own official embedded player, so nothing is ripped or downloaded and
+the artists are credited as usual. Your favorites and lists stay on your own Mac.
+
+WHAT YOU NEED: A YOUTUBE API KEY
+To search YouTube, yPlayr needs a free YouTube Data API v3 key of your own:
+  1. Go to console.cloud.google.com and create a project.
+  2. Enable "YouTube Data API v3".
+  3. Under Credentials, create an API key.
+  4. Paste it into yPlayr the first time you start it (later: Settings).
+The key is stored in your Mac's Keychain and only used to talk to YouTube. The free daily quota is plenty
+for personal use (roughly 100 searches a day).
+
 INSTALL
 1. Drag yPlayr onto the Applications folder next to it.
 2. Open Applications and double-click yPlayr.
    If macOS says it can't verify the app: Apple menu > System Settings > Privacy & Security,
    scroll to the message about yPlayr and click "Open Anyway" (needed only once).
-3. The first time, choose your language (English, Français, Deutsch, Italiano, Español, Português, Shqip, Türkçe).
+3. The first time, choose your language (English, Francais, Deutsch, Italiano, Espanol, Portugues, Shqip, Turkce).
    You can change it later with the globe button.
-4. Paste your free YouTube Data API v3 key when asked:
-   console.cloud.google.com > new project > enable "YouTube Data API v3" > Credentials > API key.
-   It is stored in your Mac's Keychain and never leaves your Mac except to talk to YouTube.
 
 Your favorites, lists and history live in ~/Library/Application Support/YMusic/
 Back up with File > Export Library. To uninstall, drag yPlayr from Applications to the Trash.
