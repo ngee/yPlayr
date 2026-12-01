@@ -49,4 +49,6 @@ if not exist node_modules (
     exit /b 1
   )
 )
-start "" /b npm start
+rem ---- 3. Start the app with no console window ----
+wscript //nologo "%~dp0run-hidden.vbs"
+exit /b 0
