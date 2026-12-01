@@ -5,9 +5,8 @@ YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink an
 
 ## The idea
 
-yPlayr is a small, quiet companion for the music you already love on YouTube. Instead of keeping a browser tab
-open, scrolling past recommendations and ads-for-everything, you search for a song, press play, and let it run
-from a tiny player in the corner of your screen. Build a queue, keep your favorites, group songs into your own
+yPlayr is a small, quiet companion for the music you already love on YouTube. There is no need to open YouTube
+in a browser: you search for a song, press play, and let it run from a tiny player in the corner of your screen. Build a queue, keep your favorites, group songs into your own
 lists, read the lyrics, set a sleep timer, and roll the window up when you just want the music.
 
 The sound still comes from YouTube's own official embedded player, so nothing is ripped or downloaded and
