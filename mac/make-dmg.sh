@@ -50,6 +50,7 @@ tell application "Finder"
     set background picture of opts to (POSIX file "$MNT/.background/bg.png") as alias
     set position of item "yPlayr.app" of container window to {140, 190}
     set position of item "Applications" of container window to {460, 190}
+    set position of item "Read me first.txt" of container window to {300, 330}
     try
       set position of item ".background" of container window to {1200, 1200}
     end try
