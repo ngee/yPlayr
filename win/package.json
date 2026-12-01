@@ -72,6 +72,14 @@
     },
     "portable": {
       "artifactName": "yPlayr-${version}-portable.${ext}"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "ngee",
+      "repo": "yPlayr"
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }
