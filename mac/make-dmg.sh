@@ -58,6 +58,9 @@ tell application "Finder"
   end tell
 end tell
 OSA
+# keep helper folders out of sight (matters if "show hidden files" is on)
+chflags hidden "$MNT/.background" 2>/dev/null || true
+rm -rf "$MNT/.fseventsd"
 sync
 hdiutil detach "$MNT" >/dev/null
 rm -f "$OUT"
