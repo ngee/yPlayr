@@ -41,7 +41,7 @@ Nothing else leaves your computer, and nothing is sent to the author.
 | Platform | Folder | Built with | Start here |
 | --- | --- | --- | --- |
 | macOS 14+ | [`mac/`](mac/) | Swift / SwiftUI | `mac/README.md` (`./build.sh`) |
-| Windows 11 | [`win/`](win/) | Electron | `win/README.md` (`start.bat`) |
+| Windows 11 | [`win/`](win/) | Electron | Installer from the Releases page (no Node.js needed), or `win/README.md` (`start.bat`) |
 
 Both apps are called **yPlayr**, share one version number (`mac/VERSION`), and use the same library backup
 format (File -> Export Library on one, Import on the other). The API key is never in the source.

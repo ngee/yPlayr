@@ -44,14 +44,22 @@ Ideas, wishes and bug reports are welcome. Open an issue in the **Issues** tab o
 "Feature request" or "Bug report"; a short description of what you would like and why is all it needs.
 Please never include your API key in an issue.
 
-## Run it (Windows 11)
+## Easiest: the installer (no Node.js needed)
+
+1. Open the **Releases** page of this repository (right-hand side of the main page) and download
+   `yPlayr-Setup-<version>.exe`, or the single-file `yPlayr-<version>-portable.exe` if you prefer no installation.
+2. Double-click it. Windows SmartScreen may say "unknown publisher" because the app is not signed:
+   click **More info -> Run anyway** once.
+3. Choose your language, then paste your YouTube API key (see above).
+
+## Run it from source (needs Node.js)
 
 1. Install Node.js LTS from https://nodejs.org (once).
 2. Copy this folder to the PC (see "Getting the files").
 3. Double-click `start.bat` (first run runs `npm install`), or in a terminal here: `npm install` then `npm start`.
 4. Choose your language (English is the default; change it later with the globe button), then paste your YouTube API key (the same key as on the Mac works).
 
-## Installer (no Node.js needed on the target PC)
+## Build the installer yourself
 
 `npm run dist` (on any machine with Node) creates in `dist\`:
 
