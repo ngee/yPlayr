@@ -43,14 +43,14 @@ tell application "Finder"
     set current view of container window to icon view
     set toolbar visible of container window to false
     set statusbar visible of container window to false
-    set the bounds of container window to {200, 120, 860, 560}
+    set the bounds of container window to {200, 100, 992, 628}
     set opts to the icon view options of container window
     set arrangement of opts to not arranged
-    set icon size of opts to 110
+    set icon size of opts to 132
     set background picture of opts to (POSIX file "$MNT/.background/bg.png") as alias
-    set position of item "yPlayr.app" of container window to {154, 209}
-    set position of item "Applications" of container window to {506, 209}
-    set position of item "Read me first.txt" of container window to {330, 363}
+    set position of item "yPlayr.app" of container window to {185, 251}
+    set position of item "Applications" of container window to {607, 251}
+    set position of item "Read me first.txt" of container window to {396, 436}
     try
       set position of item ".background" of container window to {1200, 1200}
     end try
