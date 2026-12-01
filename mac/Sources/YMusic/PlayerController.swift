@@ -35,6 +35,8 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
     private var restoring = true
     private var lastSave = Date.distantPast
     private var failures = 0
+    private var seekWhenPlaying: Double?   // saved position to jump to as soon as the restored song starts
+    private var retriedFor: String?     // song already retried once after a YouTube error 2 / 5
     var onNotice: ((String) -> Void)?
     /// Finds more songs like the last one when the queue runs out (set by the app, which owns the API key).
     var autoFill: (@MainActor (Track) async -> [Track])?
@@ -237,7 +239,7 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
             queue += more
             index = start
             loadCurrent()
-            onNotice?("Autoplay: \(more.count) similar songs added")
+            onNotice?(L("Autoplay: %lld similar songs added", more.count))
         }
     }
 
@@ -259,6 +261,17 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
         run(isPlaying ? "player.pauseVideo()" : "player.playVideo()")
     }
 
+    /// Stops playback and rewinds: the next Play starts the current song again from the beginning.
+    func stop() {
+        guard current != nil else { return }
+        run("player.stopVideo()")
+        isPlaying = false
+        loadedID = nil
+        resumeAt = nil; seekWhenPlaying = nil
+        position = 0
+        save(force: true)
+    }
+
     func seek(to s: Double) {
         if let t = current, loadedID != t.id { resumeAt = s; loadCurrent(); return }
         position = s
@@ -270,13 +283,12 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
         message = nil
         endedFor = nil
         position = 0; duration = 0
+        // A restored song starts normally and jumps to its saved position once it is really playing
+        // (a seek sent right after the load is lost, and loading with a start time stalls this web view).
         run("player.loadVideoById('\(t.id)')")
+        if let r = resumeAt, r.isFinite, r > 0 { position = r; seekWhenPlaying = r } else { seekWhenPlaying = nil }
+        resumeAt = nil
         loadedID = t.id
-        if let r = resumeAt {
-            resumeAt = nil
-            position = r
-            run("player.seekTo(\(r), true)")
-        }
         updateNowPlaying()
     }
 
@@ -308,7 +320,8 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
         case "state":
             switch v {
             case 1:
-                isPlaying = true; failures = 0
+                isPlaying = true; failures = 0; retriedFor = nil
+                if let r = seekWhenPlaying { seekWhenPlaying = nil; run("player.seekTo(\(r), true)") }
                 if let t = current, lastReported != t.uid { lastReported = t.uid; onPlayed?(t) }
             case 2: isPlaying = false
             case 0:
@@ -323,15 +336,24 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
             if let dur, dur > 0 { duration = dur }
         case "error":
             let code = v ?? 0
+            // Error 2 (invalid parameter) / 5 (player hiccup) are usually temporary: reload the song once, silently.
+            if [2, 5].contains(code), let t = current, retriedFor != t.id {
+                retriedFor = t.id
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                    guard let self, self.current?.id == t.id else { return }
+                    self.run("player.loadVideoById('\(t.id)')")
+                }
+                return
+            }
             if [100, 101, 150].contains(code), let id = current?.id { Blocklist.add(id) }   // hide it from future searches
             isPlaying = false
-            message = "Can't play “\(current?.title ?? "track")” (YouTube error \(code))."
+            message = L("Can't play “%@” (YouTube error %lld).", current?.title ?? L("track"), code)
             // 100/101/150: this video can't be embedded -> try the next, but never more than 3 in a row.
             if [100, 101, 150].contains(code), failures < 3 {
                 failures += 1
                 next()
             } else if failures >= 3 {
-                message = "Several tracks in a row failed (error \(code)). Stopped."
+                message = L("Several tracks in a row failed (error %lld). Stopped.", code)
             }
         default: break
         }

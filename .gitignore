@@ -1,7 +1,8 @@
 # build output
 .build/
-YMusic.app/
-*.o
+*.app/
+node_modules/
+dist/
 
 # macOS
 .DS_Store
@@ -9,6 +10,6 @@ YMusic.app/
 # frozen release snapshots (binary archives live outside git; the tag marks the source)
 GoldenMaster/
 
-# secrets — the API key lives in the macOS Keychain, never in the project
+# secrets: the API key lives in the Keychain (Mac) / encrypted in %APPDATA% (Windows), never in the project
 *.key
 .env

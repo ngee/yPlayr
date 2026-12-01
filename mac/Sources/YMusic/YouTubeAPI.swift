@@ -4,17 +4,10 @@ enum YouTubeAPIError: LocalizedError {
     case noKey, http(String)
     var errorDescription: String? {
         switch self {
-        case .noKey: return "Add your YouTube API key first."
+        case .noKey: return L("Add your YouTube API key first.")
         case .http(let m): return m
         }
     }
-}
-
-struct PlaylistInfo: Identifiable, Hashable {
-    let id: String
-    let title: String
-    let channel: String
-    let thumbnail: URL?
 }
 
 enum SearchLink { case playlist(String), video(String) }
@@ -57,24 +50,6 @@ enum YouTubeAPI {
         let ids = (r.items ?? []).compactMap { $0.id.videoId }
         let tracks = try await playable(ids, key: key)
         return (tracks, ids.count - tracks.count)
-    }
-
-    static func searchPlaylists(_ query: String, key: String) async throws -> [PlaylistInfo] {
-        struct R: Decodable {
-            struct I: Decodable {
-                struct ID: Decodable { let playlistId: String? }
-                struct S: Decodable { let title: String; let channelTitle: String; let thumbnails: Thumbs }
-                let id: ID; let snippet: S
-            }
-            let items: [I]?
-        }
-        let r: R = try await get("search", key: key, [
-            "part": "snippet", "q": query, "type": "playlist", "maxResults": "20"])
-        return (r.items ?? []).compactMap { i in
-            guard let id = i.id.playlistId else { return nil }
-            return PlaylistInfo(id: id, title: decode(i.snippet.title), channel: decode(i.snippet.channelTitle),
-                                thumbnail: i.snippet.thumbnails.url)
-        }
     }
 
     /// All playable tracks of a playlist (up to 200).

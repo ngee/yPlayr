@@ -84,14 +84,15 @@ struct ThemeBackground: View {
 
 struct AppearanceView: View {
     @EnvironmentObject var theme: ThemeStore
+    @EnvironmentObject var lang: LanguageStore
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Colour").font(.headline)
+            Text(L("Colour")).font(.headline)
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(34), spacing: 10), count: 5), spacing: 10) {
                 ForEach(0..<ThemeStore.pinkCount, id: \.self) { swatch($0) }
             }
-            Text("Bosch").font(.subheadline.weight(.semibold)).padding(.top, 2)
+            Text(L("Bosch")).font(.subheadline.weight(.semibold)).padding(.top, 2)
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(34), spacing: 10), count: 5), spacing: 10) {
                 ForEach(ThemeStore.pinkCount..<ThemeStore.shades.count, id: \.self) { swatch($0) }
             }
@@ -99,16 +100,16 @@ struct AppearanceView: View {
 
             Divider()
 
-            Text("Mode").font(.headline)
+            Text(L("Mode")).font(.headline)
             HStack {
-                Label("Light", systemImage: "sun.max.fill")
+                Label(L("Light"), systemImage: "sun.max.fill")
                 Spacer()
                 Image(systemName: "checkmark").foregroundStyle(theme.color)
             }
             HStack {
-                Label("Dark", systemImage: "moon.fill").foregroundStyle(.secondary)
+                Label(L("Dark"), systemImage: "moon.fill").foregroundStyle(.secondary)
                 Spacer()
-                Text("la fèrme").font(.caption).italic().foregroundStyle(.secondary)
+                Text(L("Hell No !!")).font(.system(size: 12, weight: .heavy)).italic().foregroundStyle(.primary)
             }
             .opacity(0.6)
         }

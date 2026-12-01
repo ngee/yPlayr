@@ -5,8 +5,10 @@ struct ContentView: View {
     @EnvironmentObject var player: PlayerController
     @EnvironmentObject var keys: KeyStore
     @EnvironmentObject var library: LibraryStore
+    @EnvironmentObject var lang: LanguageStore
     @EnvironmentObject var theme: ThemeStore
     @State private var showAppearance = false
+    @State private var askLanguage = Lang.needsChoice
 
     @State private var query = ""
     @State private var results: [Track] = []
@@ -22,14 +24,12 @@ struct ContentView: View {
     @State private var prompt: Prompt?
     @State private var nameText = ""
     @State private var toast: String?
-    @State private var searchMode = 0                 // 0 songs, 1 playlists
-    @State private var playlistResults: [PlaylistInfo] = []
     @State private var hiddenCount = 0
     @FocusState private var searchFocused: Bool
 
     enum Prompt { case newList(Track?), saveQueue, rename(UUID)
         var title: String {
-            switch self { case .rename: return "Rename list"; case .saveQueue: return "Save queue as list"; default: return "New list" }
+            switch self { case .rename: return L("Rename list"); case .saveQueue: return L("Save queue as list"); default: return L("New list") }
         }
     }
 
@@ -51,11 +51,12 @@ struct ContentView: View {
         .onChange(of: mode) { _, m in player.setVideoHeight(m == .shade ? 28 : PlayerController.videoHeight) }
         .onAppear { player.onNotice = { show($0) } }
         .background(ThemeBackground())
+        .sheet(isPresented: $askLanguage) { LanguagePickerView() }
         .background(WindowAccessor { $0.level = pinned ? .floating : .normal })
         .alert(prompt?.title ?? "", isPresented: Binding(get: { prompt != nil }, set: { if !$0 { prompt = nil } })) {
-            TextField("Name", text: $nameText)
-            Button("Cancel", role: .cancel) { nameText = "" }
-            Button("OK") { commitPrompt() }
+            TextField(L("Name"), text: $nameText)
+            Button(L("Cancel"), role: .cancel) { nameText = "" }
+            Button(L("OK")) { commitPrompt() }
         }
     }
 
@@ -70,8 +71,8 @@ struct ContentView: View {
                 .fixedSize()
                 .layoutPriority(1)
             VStack(alignment: .leading, spacing: 6) {
-                MarqueeText(text: player.current?.title ?? "Nothing playing", active: player.isPlaying)
-                Text(player.current?.channel ?? "Search for a song below")
+                MarqueeText(text: player.current?.title ?? L("Nothing playing"), active: player.isPlaying)
+                Text(player.current?.channel ?? L("Search for a song below"))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 Visualizer(active: player.isPlaying)
                 ProgressSection(player: player, clock: player.clock)
@@ -86,7 +87,7 @@ struct ContentView: View {
                     Image(systemName: "arrow.up.left.and.arrow.down.right").font(.caption)
                 }
                 .buttonStyle(.plain).foregroundStyle(.secondary)
-                .help("Expand").padding(6)
+                .help(L("Expand")).padding(6)
             }
         }
     }
@@ -100,13 +101,14 @@ struct ContentView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 4))
                     .fixedSize()
                     .layoutPriority(1)
-                MarqueeText(text: player.current?.title ?? "Nothing playing", font: .system(size: 11, weight: .semibold), active: player.isPlaying)
+                MarqueeText(text: player.current?.title ?? L("Nothing playing"), font: .system(size: 11, weight: .semibold), active: player.isPlaying)
                 HStack(spacing: 10) {
                     Button { player.previous() } label: { Image(systemName: "backward.fill") }
                     Button { player.togglePlay() } label: { Image(systemName: player.isPlaying ? "pause.fill" : "play.fill") }
+                    Button { player.stop() } label: { Image(systemName: "stop.fill") }.help(L("Stop"))
                     Button { player.next() } label: { Image(systemName: "forward.fill") }
                     Button { mode = .full } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                        .foregroundStyle(.secondary).help("Expand")
+                        .foregroundStyle(.secondary).help(L("Expand"))
                 }
                 .buttonStyle(.plain).font(.system(size: 11))
             }
@@ -122,6 +124,7 @@ struct ContentView: View {
             Button { player.togglePlay() } label: {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title3)
             }
+            Button { player.stop() } label: { Image(systemName: "stop.fill") }.help(L("Stop"))
             Button { player.next() } label: { Image(systemName: "forward.fill") }
             toggle("repeat", $player.repeatAll)
             Spacer()
@@ -143,13 +146,9 @@ struct ContentView: View {
         VStack(spacing: 8) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Search YouTube music", text: $query)
+                TextField(L("Search YouTube music"), text: $query)
                     .textFieldStyle(.plain).onSubmit(runSearch).focused($searchFocused)
                 if searching { ProgressView().controlSize(.small) }
-                Picker("", selection: $searchMode) {
-                    Text("Songs").tag(0); Text("Playlists").tag(1)
-                }.pickerStyle(.segmented).labelsHidden().controlSize(.small).frame(width: 130)
-                .onChange(of: searchMode) { _, _ in if !query.isEmpty { runSearch() } }
             }
             .padding(8).background(.white).clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.black.opacity(0.12)))
@@ -162,7 +161,7 @@ struct ContentView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                     }
-                    Button("Clear search history") { library.clearSearches() }
+                    Button(L("Clear search history")) { library.clearSearches() }
                         .buttonStyle(.plain).font(.caption).foregroundStyle(.secondary).padding(.top, 4)
                 }
                 .padding(8).background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 8))
@@ -170,14 +169,14 @@ struct ContentView: View {
             }
 
             Picker("", selection: $tab) {
-                Text("Results").tag(0)
-                Text("Queue (\(player.queue.count))").tag(1)
-                Text("Lists").tag(2)
-                Text("Lyrics").tag(3)
+                Text(L("Results")).tag(0)
+                Text(L("Queue (%lld)", player.queue.count)).tag(1)
+                Text(L("Lists")).tag(2)
+                Text(L("Lyrics")).tag(3)
             }.pickerStyle(.segmented).labelsHidden()
 
-            if hiddenCount > 0 && tab == 0 && searchMode == 0 {
-                Text("\(hiddenCount) unplayable video\(hiddenCount == 1 ? "" : "s") hidden")
+            if hiddenCount > 0 && tab == 0 {
+                Text(hiddenCount == 1 ? L("%lld unplayable video hidden", hiddenCount) : L("%lld unplayable videos hidden", hiddenCount))
                     .font(.caption2).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             }
             if let e = error ?? player.message {
@@ -186,13 +185,13 @@ struct ContentView: View {
 
             if tab == 1 {
                 HStack {
-                    Toggle("Autoplay similar songs", isOn: $player.autoplay)
+                    Toggle(L("Autoplay similar songs"), isOn: $player.autoplay)
                         .toggleStyle(.switch).controlSize(.mini).font(.caption)
-                        .help("When the queue ends, add more songs by the same artist")
+                        .help(L("When the queue ends, add more songs by the same artist"))
                     Spacer()
                     if !player.queue.isEmpty {
                         Button { nameText = ""; prompt = .saveQueue } label: {
-                            Label("Save queue as list…", systemImage: "square.and.arrow.down")
+                            Label(L("Save queue as list…"), systemImage: "square.and.arrow.down")
                         }.controlSize(.small)
                     }
                 }
@@ -202,9 +201,7 @@ struct ContentView: View {
                 LyricsView(player: player, clock: player.clock, track: player.current)
             } else if tab == 2 { listsView } else {
             List {
-                if tab == 0 && searchMode == 1 {
-                    ForEach(playlistResults) { pl in playlistRow(pl) }
-                } else if tab == 0 {
+                if tab == 0 {
                     ForEach(Array(results.enumerated()), id: \.element.uid) { i, t in
                         row(t, playing: false)
                             .onTapGesture { player.play(results, at: i) }
@@ -239,16 +236,16 @@ struct ContentView: View {
             .onChange(of: library.favorites.isEmpty) { _, empty in
                 if empty && openList == .favorites { openList = nil }   // nothing left to sort: back to the lists
             }
-            .confirmationDialog("Delete this list?", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }), titleVisibility: .visible) {
-                Button("Delete list", role: .destructive) {
+            .confirmationDialog(L("Delete this list?"), isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }), titleVisibility: .visible) {
+                Button(L("Delete list"), role: .destructive) {
                     if let id = confirmDelete {
                         if openList == .playlist(id) { openList = nil }
-                        library.deleteList(id); show("List deleted")
+                        library.deleteList(id); show(L("List deleted"))
                     }
                     confirmDelete = nil
                 }
-                Button("Cancel", role: .cancel) { confirmDelete = nil }
-            } message: { Text("The songs themselves are not deleted from YouTube.") }
+                Button(L("Cancel"), role: .cancel) { confirmDelete = nil }
+            } message: { Text(L("The songs themselves are not deleted from YouTube.")) }
     }
 
     @ViewBuilder private var listsContent: some View {
@@ -256,23 +253,23 @@ struct ContentView: View {
             let tracks = library.tracks(of: ref)
             VStack(spacing: 6) {
                 HStack {
-                    Button { openList = nil } label: { Label("Lists", systemImage: "chevron.left") }
+                    Button { openList = nil } label: { Label(L("Lists"), systemImage: "chevron.left") }
                         .buttonStyle(.plain)
                     Spacer()
                     Text(library.name(of: ref)).font(.headline).lineLimit(1)
                     Spacer()
-                    Button { player.play(tracks, at: 0); tab = 1 } label: { Label("Play", systemImage: "play.fill") }
+                    Button { player.play(tracks, at: 0); tab = 1 } label: { Label(L("Play"), systemImage: "play.fill") }
                         .controlSize(.small).disabled(tracks.isEmpty)
                     Button { tracks.forEach { player.enqueue($0) } } label: { Image(systemName: "text.badge.plus") }
-                        .controlSize(.small).help("Add all to queue").disabled(tracks.isEmpty)
+                        .controlSize(.small).help(L("Add all to queue")).disabled(tracks.isEmpty)
                     if case .playlist(let id) = ref {
                         Button(role: .destructive) { confirmDelete = id } label: { Image(systemName: "trash") }
-                            .controlSize(.small).help("Delete this list")
+                            .controlSize(.small).help(L("Delete this list"))
                     }
                 }
                 if tracks.isEmpty {
                     Spacer()
-                    Text("Empty. Right-click a song, or press its heart, to add it.")
+                    Text(L("Empty. Right-click a song, or press its heart, to add it."))
                         .font(.caption).foregroundStyle(.secondary)
                     Spacer()
                 } else {
@@ -290,13 +287,13 @@ struct ContentView: View {
         } else {
             List {
                 Button { openList = .forgotten } label: {
-                    Label("Forgotten favorites  (\(library.forgotten().count))", systemImage: "hourglass")
+                    Label(L("Forgotten favorites  (%lld)", library.forgotten().count), systemImage: "hourglass")
                 }.buttonStyle(.plain)
                 Button { openList = .recent } label: {
-                    Label("Recently played  (\(library.recent.count))", systemImage: "clock")
+                    Label(L("Recently played  (%lld)", library.recent.count), systemImage: "clock")
                 }.buttonStyle(.plain)
                 Button { openList = .favorites } label: {
-                    Label("Favorites  (\(library.favorites.count))", systemImage: "heart.fill")
+                    Label(L("Favorites  (%lld)", library.favorites.count), systemImage: "heart.fill")
                         .foregroundStyle(.red)
                 }.buttonStyle(.plain)
                 ForEach(library.playlists) { pl in
@@ -305,12 +302,12 @@ struct ContentView: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button("Rename…") { nameText = pl.name; prompt = .rename(pl.id) }
-                        Button("Delete", role: .destructive) { confirmDelete = pl.id }
+                        Button(L("Rename…")) { nameText = pl.name; prompt = .rename(pl.id) }
+                        Button(L("Delete"), role: .destructive) { confirmDelete = pl.id }
                     }
                 }
                 Button { nameText = ""; prompt = .newList(nil) } label: {
-                    Label("New list…", systemImage: "plus")
+                    Label(L("New list…"), systemImage: "plus")
                 }.buttonStyle(.plain).foregroundStyle(theme.color)
             }
             .listStyle(.plain).scrollContentBackground(.hidden)
@@ -334,9 +331,9 @@ struct ContentView: View {
         switch prompt {
         case .newList(let t):
             library.createList(name, with: t.map { [$0] } ?? [])
-            show(t == nil ? "List created" : "Added to new list")
+            show(L(t == nil ? "List created" : "Added to new list"))
         case .saveQueue:
-            library.createList(name, with: player.queue); show("Queue saved as list")
+            library.createList(name, with: player.queue); show(L("Queue saved as list"))
         case .rename(let id): library.rename(id, to: name)
         case nil: break
         }
@@ -344,25 +341,25 @@ struct ContentView: View {
     }
 
     @ViewBuilder private func trackMenu(_ t: Track) -> some View {
-        Button("Add to queue") { player.enqueue(t); show("Added to queue") }
+        Button(L("Add to queue")) { player.enqueue(t); show(L("Added to queue")) }
         Button(library.isFavorite(t) ? "Remove from favorites" : "Add to favorites") {
-            if !library.toggleFavorite(t) { show("Already in Favorites"); return }
-            show(library.isFavorite(t) ? "Added to Favorites" : "Removed from Favorites")
+            if !library.toggleFavorite(t) { show(L("Already in Favorites")); return }
+            show(L(library.isFavorite(t) ? "Added to Favorites" : "Removed from Favorites"))
         }
         if tab == 2, let ref = openList, ref != .forgotten,
            let i = library.tracks(of: ref).firstIndex(where: { $0.id == t.id }) {
-            Button("Remove from this list", role: .destructive) {
-                library.remove(at: IndexSet(integer: i), from: ref); show("Removed")
+            Button(L("Remove from this list"), role: .destructive) {
+                library.remove(at: IndexSet(integer: i), from: ref); show(L("Removed"))
             }
         }
-        Menu("Add to list") {
+        Menu(L("Add to list")) {
             ForEach(library.playlists) { pl in
                 Button(pl.name) {
-                    show(library.add(t, to: pl.id) ? "Added to “\(pl.name)”" : "Already in “\(pl.name)”")
+                    show(L(library.add(t, to: pl.id) ? "Added to “%@”" : "Already in “%@”", pl.name))
                 }
             }
             if !library.playlists.isEmpty { Divider() }
-            Button("New list…") { nameText = ""; prompt = .newList(t) }
+            Button(L("New list…")) { nameText = ""; prompt = .newList(t) }
         }
     }
 
@@ -376,12 +373,12 @@ struct ContentView: View {
             }
             Spacer()
             if playing { Image(systemName: "waveform").foregroundStyle(theme.color) }
-            Button { if !library.toggleFavorite(t) { show("Already in Favorites") } } label: {
+            Button { if !library.toggleFavorite(t) { show(L("Already in Favorites")) } } label: {
                 Image(systemName: library.isFavorite(t) ? "heart.fill" : "heart")
                     .foregroundStyle(library.isFavorite(t) ? Color.red : Color.secondary)
-            }.buttonStyle(.plain).help("Favorite")
+            }.buttonStyle(.plain).help(L("Favorite"))
             Menu { trackMenu(t) } label: { Image(systemName: "ellipsis.circle").foregroundStyle(.secondary) }
-                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Add to list…")
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help(L("Add to list…"))
         }
         .contentShape(Rectangle())
         .contextMenu { trackMenu(t) }
@@ -390,34 +387,35 @@ struct ContentView: View {
     private var keySetup: some View {
         VStack(spacing: 10) {
             Spacer()
-            Text("Paste your YouTube API key").font(.headline)
+            Text(L("Paste your YouTube API key")).font(.headline)
             SecureField("AIzaSy…", text: $keyDraft).textFieldStyle(.roundedBorder).frame(width: 300)
-            Button("Save key") { keys.save(keyDraft); keyDraft = "" }.disabled(keyDraft.isEmpty)
-            Text("Stored in your macOS Keychain only.").font(.caption).foregroundStyle(.secondary)
+            Button(L("Save key")) { keys.save(keyDraft); keyDraft = "" }.disabled(keyDraft.isEmpty)
+            Text(L("Stored in your macOS Keychain only.")).font(.caption).foregroundStyle(.secondary)
             Spacer()
         }.frame(maxWidth: .infinity)
     }
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Toggle(isOn: $pinned) { Label("Pin", systemImage: "pin") }
-                .toggleStyle(.button).controlSize(.small).help("Keep window on top")
-            Button { showAppearance.toggle() } label: { Label("Colour", systemImage: "paintpalette") }
-                .labelStyle(.iconOnly).controlSize(.small).help("Colour")
+            Toggle(isOn: $pinned) { Label(L("Pin"), systemImage: "pin") }
+                .toggleStyle(.button).controlSize(.small).help(L("Keep window on top"))
+            Button { showAppearance.toggle() } label: { Label(L("Colour"), systemImage: "paintpalette") }
+                .labelStyle(.iconOnly).controlSize(.small).help(L("Colour"))
                 .popover(isPresented: $showAppearance) { AppearanceView() }
             Menu {
                 ForEach([15, 30, 45, 60, 90], id: \.self) { m in
-                    Button("\(m) minutes") { player.startSleep(minutes: m); show("Sleep timer: \(m) min") }
+                    Button(L("%lld minutes", m)) { player.startSleep(minutes: m); show(L("Sleep timer: %lld min", m)) }
                 }
-                Button("After this song") { player.sleepAfterSong(); show("Stops after this song") }
-                if player.sleepActive { Divider(); Button("Cancel timer") { player.cancelSleep(); show("Timer cancelled") } }
+                Button(L("After this song")) { player.sleepAfterSong(); show(L("Stops after this song")) }
+                if player.sleepActive { Divider(); Button(L("Cancel timer")) { player.cancelSleep(); show(L("Timer cancelled")) } }
             } label: { SleepLabel(player: player) }
                 .menuStyle(.button).controlSize(.small).fixedSize()
             Spacer()
-            Button { mode = .shade } label: { Label("Roll up", systemImage: "chevron.up.square") }
-                .labelStyle(.iconOnly).controlSize(.small).help("Roll up to a thin strip")
-            Button { mode = .mini } label: { Label("Mini", systemImage: "rectangle.compress.vertical") }
-                .labelStyle(.iconOnly).controlSize(.small).help("Mini mode")
+            LanguageMenu().menuStyle(.button).controlSize(.small).fixedSize().labelStyle(.iconOnly)
+            Button { mode = .shade } label: { Label(L("Roll up"), systemImage: "chevron.up.square") }
+                .labelStyle(.iconOnly).controlSize(.small).help(L("Roll up to a thin strip"))
+            Button { mode = .mini } label: { Label(L("Mini"), systemImage: "rectangle.compress.vertical") }
+                .labelStyle(.iconOnly).controlSize(.small).help(L("Mini mode"))
         }
         .padding(8)
     }
@@ -434,56 +432,30 @@ struct ContentView: View {
             do {
                 if let link = YouTubeAPI.parseLink(q) {
                     switch link {
-                    case .playlist(let id): await openPlaylist(id, saveAs: nil)
+                    case .playlist(let id): await openPlaylist(id)
                     case .video(let id):
                         let r = try await YouTubeAPI.video(id, key: keys.apiKey)
-                        searchMode = 0; results = r.tracks; hiddenCount = r.hidden
-                        if r.tracks.isEmpty { error = "That video can't be played here." }
+                        results = r.tracks; hiddenCount = r.hidden
+                        if r.tracks.isEmpty { error = L("That video can't be played here.") }
                     }
-                } else if searchMode == 0 {
+                } else {
                     let r = try await YouTubeAPI.search(q, key: keys.apiKey)
                     results = r.tracks; hiddenCount = r.hidden
-                } else {
-                    playlistResults = try await YouTubeAPI.searchPlaylists(q, key: keys.apiKey)
                 }
             } catch { self.error = error.localizedDescription }
             searching = false
         }
     }
 
-    /// Loads every playable track of a YouTube playlist; plays it, or saves it as one of your lists.
-    private func openPlaylist(_ id: String, saveAs name: String?) async {
+    /// A pasted YouTube playlist link: loads every playable track (up to 200) and plays it.
+    private func openPlaylist(_ id: String) async {
         searching = true; defer { searching = false }
         do {
             let r = try await YouTubeAPI.playlistTracks(id, key: keys.apiKey)
-            guard !r.tracks.isEmpty else { error = "No playable songs in that playlist."; return }
-            if let name {
-                library.createList(name, with: r.tracks)
-                show("Saved “\(name)” (\(r.tracks.count) songs)")
-            } else {
-                player.play(r.tracks, at: 0); tab = 1
-                show("Playing \(r.tracks.count) songs" + (r.hidden > 0 ? " (\(r.hidden) hidden)" : ""))
-            }
+            guard !r.tracks.isEmpty else { error = L("No playable songs in that playlist."); return }
+            player.play(r.tracks, at: 0); tab = 1
+            show(r.hidden > 0 ? L("Playing %lld songs (%lld hidden)", r.tracks.count, r.hidden) : L("Playing %lld songs", r.tracks.count))
         } catch { self.error = error.localizedDescription }
-    }
-
-    private func playlistRow(_ pl: PlaylistInfo) -> some View {
-        HStack(spacing: 8) {
-            AsyncImage(url: pl.thumbnail) { $0.resizable().scaledToFill() } placeholder: { Color.gray.opacity(0.2) }
-                .frame(width: 48, height: 36).clipShape(RoundedRectangle(cornerRadius: 4))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(pl.title).font(.system(size: 12)).lineLimit(1)
-                Text("Playlist · \(pl.channel)").font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
-            }
-            Spacer()
-            Menu {
-                Button("Play all") { Task { await openPlaylist(pl.id, saveAs: nil) } }
-                Button("Save as my list") { Task { await openPlaylist(pl.id, saveAs: pl.title) } }
-            } label: { Image(systemName: "ellipsis.circle").foregroundStyle(.secondary) }
-                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-        }
-        .contentShape(Rectangle())
-        .onTapGesture { Task { await openPlaylist(pl.id, saveAs: nil) } }
     }
 
 }
@@ -527,6 +499,7 @@ struct ProgressSection: View {
 /// Moon icon, with the time left while a sleep timer runs.
 struct SleepLabel: View {
     @ObservedObject var player: PlayerController
+    @EnvironmentObject var lang: LanguageStore
     var body: some View {
         if let end = player.sleepEndsAt {
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -534,9 +507,9 @@ struct SleepLabel: View {
                 Label(String(format: "%d:%02d", left / 60, left % 60), systemImage: "moon.zzz.fill")
             }
         } else if player.sleepAfterSongArmed {
-            Label("End of song", systemImage: "moon.zzz.fill")
+            Label(L("End of song"), systemImage: "moon.zzz.fill")
         } else {
-            Label("Sleep", systemImage: "moon.zzz")
+            Label(L("Sleep"), systemImage: "moon.zzz")
         }
     }
 }

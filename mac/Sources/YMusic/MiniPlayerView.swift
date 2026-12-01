@@ -4,6 +4,7 @@ import SwiftUI
 struct MiniPlayerView: View {
     @EnvironmentObject var player: PlayerController
     @EnvironmentObject var theme: ThemeStore
+    @EnvironmentObject var lang: LanguageStore
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -16,6 +17,7 @@ struct MiniPlayerView: View {
                 Button { player.togglePlay() } label: {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title3)
                 }
+                Button { player.stop() } label: { Image(systemName: "stop.fill") }.help(L("Stop"))
                 Button { player.next() } label: { Image(systemName: "forward.fill") }
                 Spacer()
                 Image(systemName: "speaker.fill").font(.caption).foregroundStyle(.secondary)
@@ -24,12 +26,12 @@ struct MiniPlayerView: View {
             .buttonStyle(.plain)
             Divider()
             HStack {
-                Button("Open YMusic") {
+                Button(L("Open yPlayr")) {
                     openWindow(id: "main")
                     NSApp.activate(ignoringOtherApps: true)
                 }
                 Spacer()
-                Button("Quit") { NSApp.terminate(nil) }
+                Button(L("Quit")) { NSApp.terminate(nil) }
             }
             .controlSize(.small)
         }
