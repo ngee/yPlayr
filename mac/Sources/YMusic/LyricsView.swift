@@ -6,6 +6,7 @@ struct LyricsView: View {
     @ObservedObject var clock: PlaybackClock
     let track: Track?
     @EnvironmentObject var theme: ThemeStore
+    @EnvironmentObject var lang: LanguageStore
 
     @State private var lyrics: Lyrics?
     @State private var loading = false
@@ -17,13 +18,13 @@ struct LyricsView: View {
     var body: some View {
         VStack(spacing: 6) {
             if track == nil {
-                message("Play a song to see its lyrics.")
+                message(L("Play a song to see its lyrics."))
             } else if loading {
                 Spacer(); ProgressView(); Spacer()
             } else if let l = lyrics {
                 if l.synced.isEmpty { plain(l.plain ?? "") } else { synced(l.synced) }
             } else {
-                message("No lyrics found for this song.")
+                message(L("No lyrics found for this song."))
             }
         }
         .task(id: track?.id) { await load() }
@@ -42,9 +43,9 @@ struct LyricsView: View {
         let idx = lines.lastIndex { $0.time <= now } ?? -1
         return VStack(spacing: 4) {
             HStack {
-                Text("Lyrics: LRCLIB").font(.caption2).foregroundStyle(.secondary)
+                Text(L("Lyrics: LRCLIB")).font(.caption2).foregroundStyle(.secondary)
                 Spacer()
-                Text("Sync").font(.caption2).foregroundStyle(.secondary)
+                Text(L("Sync")).font(.caption2).foregroundStyle(.secondary)
                 Button { offset -= 0.5 } label: { Image(systemName: "minus.circle") }.buttonStyle(.plain)
                 Text(String(format: "%+.1fs", offset)).font(.caption2).monospacedDigit().foregroundStyle(.secondary)
                 Button { offset += 0.5 } label: { Image(systemName: "plus.circle") }.buttonStyle(.plain)

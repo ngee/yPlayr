@@ -106,8 +106,7 @@ final class LibraryStore: ObservableObject {
             else { stats[st.track.id] = st }
         }
         recent = Array(recent.prefix(100)); searches = Array(searches.prefix(30))
-        return "Added \(newLists) list\(newLists == 1 ? "" : "s"), \(newFavs) favorite\(newFavs == 1 ? "" : "s")"
-             + (newSongs > 0 ? " and \(newSongs) song\(newSongs == 1 ? "" : "s") to existing lists." : ".")
+        return L("Added %lld lists, %lld favorites and %lld songs to existing lists.", newLists, newFavs, newSongs)
     }
 
     // MARK: History
@@ -193,10 +192,10 @@ final class LibraryStore: ObservableObject {
 
     func name(of ref: ListRef) -> String {
         switch ref {
-        case .favorites: return "Favorites"
-        case .recent: return "Recently played"
-        case .forgotten: return "Forgotten favorites"
-        case .playlist(let id): return playlists.first { $0.id == id }?.name ?? "List"
+        case .favorites: return L("Favorites")
+        case .recent: return L("Recently played")
+        case .forgotten: return L("Forgotten favorites")
+        case .playlist(let id): return playlists.first { $0.id == id }?.name ?? L("List")
         }
     }
     func tracks(of ref: ListRef) -> [Track] {

@@ -1,4 +1,4 @@
-# YMusic
+# yPlayr (macOS)
 
 A small personal music player for macOS. It searches YouTube and plays the result through YouTube's
 official embedded player, shown as a tiny 4 cm × 2 cm picture in a corner of the screen.
@@ -9,7 +9,7 @@ Light mode only, pink or Bosch colours, Winamp-style touches.
 Requires Xcode (command-line tools) and macOS 14 or newer.
 
 ```
-./build.sh          # builds YMusic.app and replaces ~/Desktop/YMusic.app (restarts it if it was running)
+./build.sh          # builds yPlayr.app and replaces ~/Desktop/yPlayr.app (restarts it if it was running)
 ./build.sh run      # same, and opens it afterwards
 ./scripts/selftest.sh   # checks library, backup, lyrics parsing and link parsing (no network, temp files)
 ```
@@ -25,7 +25,7 @@ git diff                     # what changed since the last commit
 git checkout v1.0.0          # look at the golden master (git checkout main to come back)
 git tag -a v1.0.1 -m "..."   # mark the next release
 ```
-Built apps (`YMusic.app`), `.build/` and `GoldenMaster/` are not tracked. The API key never is.
+Built apps (`yPlayr.app`), `.build/` and `GoldenMaster/` are not tracked. The API key never is.
 
 ## YouTube API key
 
@@ -39,7 +39,7 @@ one search costs about 100 units, playlist loading and playability checks cost 1
 | What | Where |
 | --- | --- |
 | Source code | this folder (`Sources/YMusic`) |
-| Finished app | `YMusic.app` here, plus a copy on the Desktop |
+| Finished app | `yPlayr.app` here, plus a copy on the Desktop |
 | Favorites, lists, history, play counts | `~/Library/Application Support/YMusic/library.json` |
 | Saved queue and position | `~/Library/Application Support/YMusic/queue.json` |
 | API key | macOS Keychain (service `com.slubach.ymusic`) |
@@ -72,7 +72,7 @@ Choosing the speaker is done with the normal macOS Sound controls; the app has n
 - **Embedding limits:** some label-owned videos can't be embedded and are skipped. Ads can play.
 - **Visualizer** is decorative; YouTube doesn't expose real audio data.
 - **Lyrics** come from LRCLIB (lrclib.net); only title and artist are sent. Timing can be off on videos with long intros (± buttons).
-- **Dark mode** is intentionally "la fèrme".
+- **Dark mode** is intentionally "Hell No !!".
 - **iPhone:** most code would carry over, but audio from a web embed normally stops when the phone locks.
 
 ## Credits

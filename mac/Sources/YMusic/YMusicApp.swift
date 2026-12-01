@@ -6,14 +6,16 @@ struct YMusicApp: App {
     @StateObject private var keys = KeyStore()
     @StateObject private var library = LibraryStore()
     @StateObject private var theme = ThemeStore()
+    @StateObject private var lang = LanguageStore()
 
     var body: some Scene {
-        Window("YMusic", id: "main") {
+        Window("yPlayr", id: "main") {
             ContentView()
                 .environmentObject(player)
                 .environmentObject(keys)
                 .environmentObject(library)
                 .environmentObject(theme)
+                .environmentObject(lang)
                 .tint(theme.color)
                 .preferredColorScheme(.light)
                 .onAppear { wire() }
@@ -21,21 +23,22 @@ struct YMusicApp: App {
         .windowResizability(.contentSize)
         .commands {
             CommandGroup(replacing: .importExport) {
-                Button("Export Library…") { Backup.export(library) }
-                Button("Import Library…") { Backup.importFile(library) }
+                Button(L("Export Library…")) { Backup.export(library) }
+                Button(L("Import Library…")) { Backup.importFile(library) }
             }
         }
         MenuBarExtra {
             MiniPlayerView()
                 .environmentObject(player)
                 .environmentObject(theme)
+                .environmentObject(lang)
                 .preferredColorScheme(.light)
         } label: {
             Image(systemName: player.isPlaying ? "waveform" : "music.note")
         }
         .menuBarExtraStyle(.window)
         Settings {
-            SettingsView().environmentObject(keys).environmentObject(library).environmentObject(theme).tint(theme.color).preferredColorScheme(.light)
+            SettingsView().environmentObject(keys).environmentObject(library).environmentObject(theme).environmentObject(lang).tint(theme.color).preferredColorScheme(.light)
         }
     }
 

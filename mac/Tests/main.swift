@@ -55,7 +55,7 @@ func track(_ id: String, _ title: String? = nil, _ ch: String = "C") -> Track {
     let summary = try b.importData(data)
     check(b.favorites.count == 3, "favorites merged without duplicates (got \(b.favorites.count))")
     check(b.playlists.count == 1 && b.playlists[0].id == listID && b.playlists[0].name == "Workout", "list restored")
-    check(summary.contains("1 list") && summary.contains("1 favorite"), "summary text: \(summary)")
+    check(summary.contains("1 lists, 1 favorites"), "summary text: \(summary)")
     _ = try b.importData(data)
     check(b.favorites.count == 3 && b.playlists.count == 1 && b.playlists[0].tracks.count == 2, "importing twice changes nothing")
     check(b.stats["loved"]?.count == 3, "play counts restored")
