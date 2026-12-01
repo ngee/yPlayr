@@ -66,11 +66,11 @@ included in Windows 11) or opens the download page.
 
 `npm run dist` (on any machine with Node) creates in `dist\`:
 
-* `yPlayr-Setup-1.0.2.exe`: the full installer (64-bit Intel/AMD and ARM Windows in one file, 8 languages, with an
+* `yPlayr-Setup-1.0.3.exe`: the full installer (64-bit Intel/AMD and ARM Windows in one file, 8 languages, with an
   about / privacy / API-key page before you install). Double-click, pick the folder if you like, and it adds
   Desktop and Start-menu shortcuts and an uninstaller (Settings -> Apps). No admin rights needed.
   Your library and API key in `%APPDATA%\yPlayr` are kept on uninstall.
-* `yPlayr-1.0.2-portable.exe`: a single file that runs without installing.
+* `yPlayr-1.0.3-portable.exe`: a single file that runs without installing.
 
 Both are 64-bit and unsigned, so SmartScreen shows "More info -> Run anyway" once.
 
