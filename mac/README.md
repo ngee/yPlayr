@@ -16,6 +16,14 @@ Requires Xcode (command-line tools) and macOS 14 or newer.
 
 The first time, right-click the app → Open (it is only ad-hoc signed).
 
+## Installers
+
+```
+./make-pkg.sh       # yPlayr-<version>-mac.pkg on the Desktop: double-click, click Continue/Install, lands in /Applications
+./make-dmg.sh       # yPlayr-<version>-mac.dmg: drag-to-Applications disk image
+```
+Run `./build.sh` first. Both are unsigned: right-click -> Open the first time.
+
 ## Versions (git)
 
 The project is a git repository. `v1.0.0` is the golden master (same source as `GoldenMaster/YMusic-1.0.0/`).
