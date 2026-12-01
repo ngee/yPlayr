@@ -51,6 +51,12 @@ tell application "Finder"
     set position of item "yPlayr.app" of container window to {185, 251}
     set position of item "Applications" of container window to {607, 251}
     set position of item "Read me first.txt" of container window to {396, 400}
+    try
+      set position of item ".background" of container window to {720, 470}
+    end try
+    try
+      set position of item ".DS_Store" of container window to {720, 400}
+    end try
     close
     open
     update without registering applications
