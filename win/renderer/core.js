@@ -9,9 +9,15 @@
   const uuid = () => (root.crypto && root.crypto.randomUUID ? root.crypto.randomUUID()
     : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
 
+  // Backups are untrusted input: ids must look like YouTube ids, thumbnails must come from YouTube's image servers.
+  const isVideoId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+  const safeThumb = u => (typeof u === 'string' && /^https:\/\/[a-z0-9-]+\.ytimg\.com\//i.test(u)) ? u : null;
+  const text = (s, max) => String(s == null ? '' : s).slice(0, max || 300);
   function cleanTrack(t) {
-    return { id: t.id, title: t.title, channel: t.channel, thumbnail: t.thumbnail || null };
+    t = t || {};
+    return { id: t.id, title: text(t.title), channel: text(t.channel), thumbnail: safeThumb(t.thumbnail) };
   }
+  const goodTracks = list => (Array.isArray(list) ? list : []).filter(t => t && isVideoId(t.id)).map(cleanTrack);
   const songKey = t => (t.title + '|' + t.channel).toLowerCase().trim();
   const sameSong = (a, b) => a.id === b.id || songKey(a) === songKey(b);
 
@@ -24,13 +30,17 @@
       if (disk) this._load(disk);
     }
     _load(d) {
-      this.favorites = (d.favorites || []).map(cleanTrack);
-      this.playlists = (d.playlists || []).map(p => ({ id: p.id || uuid(), name: p.name, tracks: (p.tracks || []).map(cleanTrack) }));
-      this.recent = (d.recent || []).map(cleanTrack);
-      this.searches = (d.searches || []).slice();
+      this.favorites = goodTracks(d.favorites);
+      this.playlists = (Array.isArray(d.playlists) ? d.playlists : []).filter(p => p && typeof p === 'object').map(p => ({
+        id: (typeof p.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(p.id)) ? p.id : uuid(), name: text(p.name, 200) || 'List', tracks: goodTracks(p.tracks) }));
+      this.recent = goodTracks(d.recent);
+      this.searches = (Array.isArray(d.searches) ? d.searches : []).filter(s => typeof s === 'string').map(s => text(s, 200));
       this.stats = new Map();
-      for (const s of d.stats || []) if (!this.stats.has(s.track.id))
-        this.stats.set(s.track.id, { track: cleanTrack(s.track), count: s.count, last: s.last * 1000 + REF_EPOCH_MS });
+      for (const s of Array.isArray(d.stats) ? d.stats : []) {
+        if (!s || !s.track || !isVideoId(s.track.id) || this.stats.has(s.track.id)) continue;
+        const count = Number.isFinite(s.count) ? s.count : 0, last = Number.isFinite(s.last) ? s.last : 0;
+        this.stats.set(s.track.id, { track: cleanTrack(s.track), count, last: last * 1000 + REF_EPOCH_MS });
+      }
     }
     toDisk() {
       return {
@@ -282,6 +292,6 @@
     };
   }
 
-  const api = { Library, parseLink, splitTitle, parseLRC, sameSong, makeYouTube, decodeHTML, uuid, cleanTrack };
+  const api = { isVideoId, safeThumb, Library, parseLink, splitTitle, parseLRC, sameSong, makeYouTube, decodeHTML, uuid, cleanTrack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Core = api;
 })(typeof window !== 'undefined' ? window : globalThis);

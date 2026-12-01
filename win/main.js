@@ -33,7 +33,9 @@ const CSP = [
 function startServer() {
   return new Promise(resolve => {
     server = http.createServer((req, res) => {
-      let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      let p;
+      try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
+      if (p.includes('\0')) { res.writeHead(400).end(); return; }
       if (p === '/') p = '/index.html';
       const base = p.startsWith('/assets/') ? __dirname : path.join(__dirname, 'renderer');
       const file = path.normalize(path.join(base, p));
@@ -57,11 +59,13 @@ function writeAtomic(file, text) {
   fs.writeFileSync(tmp, text);
   fs.renameSync(tmp, file);
 }
+const isStore = name => typeof name === 'string' && Object.prototype.hasOwnProperty.call(FILES, name);
 ipcMain.on('store:load', (e, name) => {
+  if (!isStore(name)) { e.returnValue = null; return; }
   try { e.returnValue = fs.readFileSync(path.join(DATA, FILES[name]), 'utf8'); } catch { e.returnValue = null; }
 });
 ipcMain.handle('store:save', (_e, name, text) => {
-  if (!FILES[name]) return false;
+  if (!isStore(name) || typeof text !== 'string') return false;
   try { writeAtomic(path.join(DATA, FILES[name]), text); return true; } catch { return false; }
 });
 ipcMain.on('info', e => {
@@ -102,11 +106,13 @@ async function getJson(url, headers) {
     return { status: r.status, json };
   } catch (e) { return { status: 0, json: null, error: String(e.message || e) }; }
 }
+const YT_ENDPOINTS = new Set(['search', 'videos', 'playlistItems']);   // the only YouTube calls the app makes
 ipcMain.handle('yt:get', async (_e, p, params) => {
+  if (!YT_ENDPOINTS.has(p)) return { status: 0, error: 'blocked' };
   const key = await readKey();
   if (!key) return { status: 0, error: 'nokey' };
   const u = new URL('https://www.googleapis.com/youtube/v3/' + p);
-  for (const [k, v] of Object.entries(params || {})) u.searchParams.set(k, v);
+  for (const [k, v] of Object.entries(params || {})) if (k !== 'key') u.searchParams.set(k, String(v));
   u.searchParams.set('key', key);
   return getJson(u.toString());
 });
@@ -134,6 +140,9 @@ function createWindow() {
   });
   win.loadURL('http://localhost:' + port + '/');
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  const here = 'http://localhost:' + port + '/';
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(here)) e.preventDefault(); });
+  win.webContents.on('will-redirect', (e, url) => { if (!url.startsWith(here)) e.preventDefault(); });
   win.on('closed', () => { win = null; });
 }
 

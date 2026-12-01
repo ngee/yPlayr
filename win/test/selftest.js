@@ -115,6 +115,20 @@ console.log('YouTube API: playability filter (fake server)');
   check(r.tracks[0].title === 'T & ok', 'HTML entities decoded');
   check(!!r.tracks[0].thumbnail, 'thumbnail kept');
 
+  console.log('Backups are untrusted input');
+  const evil = new Library({ favorites: [
+      { id: "x');alert(1);('", title: 'bad id', channel: 'c' },
+      { id: 'good_ID-1', title: 'T', channel: 'C', thumbnail: 'http://evil.example/p.png' },
+      { id: 'good2', title: 'T2', channel: 'C', thumbnail: 'https://i.ytimg.com/vi/x/default.jpg' },
+      null, 'junk' ],
+    playlists: [{ id: '<img src=x>', name: 'L', tracks: [{ id: '../../etc', title: 't', channel: 'c' }] }, 'junk'],
+    stats: [{ track: { id: 'a b', title: 't', channel: 'c' }, count: 1, last: 0 }, null], searches: ['ok', 5, {}] });
+  check(evil.favorites.map(t => t.id).join() === 'good_ID-1,good2', 'invalid song ids are dropped on import');
+  check(evil.favorites[0].thumbnail === null, 'non-YouTube thumbnail removed');
+  check(evil.favorites[1].thumbnail.startsWith('https://i.ytimg.com/'), 'YouTube thumbnail kept');
+  check(/^[A-Za-z0-9_-]+$/.test(evil.playlists[0].id) && evil.playlists[0].tracks.length === 0, 'odd list id replaced, bad track dropped');
+  check(evil.stats.size === 0 && evil.searches.join() === 'ok', 'bad stats and searches dropped');
+
   console.log(failures === 0 ? '\nALL TESTS PASSED' : '\n' + failures + ' TEST(S) FAILED');
   process.exit(failures === 0 ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });
