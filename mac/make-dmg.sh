@@ -51,6 +51,12 @@ INSTALL
 
 Your favorites, lists and history live in ~/Library/Application Support/YMusic/
 Back up with File > Export Library. To uninstall, drag yPlayr from Applications to the Trash.
+
+Enjoy, and have fun!
+
+  /\\_/\\      ~  ~
+ ( o.o )  ~
+  > ^ <   ~  yPlayr
 TXT
 
 # Styled window: pink background, app on the left, Applications on the right
