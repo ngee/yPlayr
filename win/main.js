@@ -8,6 +8,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { autoUpdater } = require('electron-updater');
+const log = require('electron-log');
+
+// ---------- logging ----------
+log.transports.file.level = 'debug';
+log.transports.console.level = 'debug';
+autoUpdater.logger = log;
+log.info('yPlayr starting', { version: app.getVersion(), platform: process.platform, arch: process.arch });
+process.on('uncaughtException', err => log.error('uncaughtException', err));
+process.on('unhandledRejection', (reason) => log.error('unhandledRejection', reason));
 
 function crc32(buf) {
   let c = 0xFFFFFFFF;
