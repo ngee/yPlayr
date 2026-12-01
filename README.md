@@ -26,6 +26,16 @@ or this repository):
 The key is stored only on your machine (macOS Keychain / Windows DPAPI). The free daily quota is plenty for
 personal use: roughly 100 searches a day.
 
+## Your privacy
+
+yPlayr lives entirely on your own computer. There is no account, no sign-in, no cloud service of ours, and no
+analytics, tracking or data collection of any kind. Your favorites, lists, history and settings are plain files on
+your machine, and your API key stays in your Keychain (macOS) or is encrypted for your Windows account.
+
+The app only talks to the services it needs to play music: YouTube (your searches, using your own API key, and the
+official player) and, for lyrics, the free community database LRCLIB, which receives just the song title and artist.
+Nothing else leaves your computer, and nothing is sent to the author.
+
 ## Install
 
 | Platform | Folder | Built with | Start here |
