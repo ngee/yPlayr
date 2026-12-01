@@ -12,10 +12,16 @@ Built with Electron; no build step.
 3. Double-click `start.bat` (first run runs `npm install`), or in a terminal here: `npm install` then `npm start`.
 4. Choose your language (English is the default; change it later with the globe button), then paste your YouTube API key (the same key as on the Mac works).
 
-## Make a real .exe (optional)
+## Installer (no Node.js needed on the target PC)
 
-`npm run dist` creates `dist\yPlayr 1.0.1.exe` (no install) and an installer.
-Then pin the portable exe to the taskbar. It is unsigned, so SmartScreen shows "More info -> Run anyway" once.
+`npm run dist` (on any machine with Node) creates in `dist\`:
+
+* `yPlayr-Setup-1.0.1.exe`: a normal installer. Double-click, pick the folder if you like, and it adds
+  Desktop and Start-menu shortcuts and an uninstaller (Settings -> Apps). No admin rights needed.
+  Your library and API key in `%APPDATA%\yPlayr` are kept on uninstall.
+* `yPlayr-1.0.1-portable.exe`: a single file that runs without installing.
+
+Both are 64-bit Windows and unsigned, so SmartScreen shows "More info -> Run anyway" once.
 
 ## Getting the files
 
