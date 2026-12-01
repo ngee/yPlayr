@@ -54,7 +54,10 @@ Please never include your API key in an issue.
 
 ## Run it from source (needs Node.js)
 
-1. Install Node.js LTS from https://nodejs.org (once).
+`start.bat` checks whether Node.js is installed. If not, it offers to install the LTS version for you (via winget,
+included in Windows 11) or opens the download page.
+
+1. Node.js LTS is needed (once): `start.bat` offers to install it, or get it from https://nodejs.org.
 2. Copy this folder to the PC (see "Getting the files").
 3. Double-click `start.bat` (first run runs `npm install`), or in a terminal here: `npm install` then `npm start`.
 4. Choose your language (English is the default; change it later with the globe button), then paste your YouTube API key (the same key as on the Mac works).
