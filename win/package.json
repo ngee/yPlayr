@@ -1,7 +1,7 @@
 {
   "name": "yplayr",
   "productName": "yPlayr",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "yPlayr: a small personal YouTube music player (Windows)",
   "main": "main.js",
   "author": "ngee",
