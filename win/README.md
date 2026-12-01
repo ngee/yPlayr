@@ -1,6 +1,6 @@
 # yPlayr for Windows
 
-Windows port of the macOS version (yPlayr): searches YouTube (your own YouTube Data API v3 key) and plays through
+Windows port of the macOS app: searches YouTube (your own YouTube Data API v3 key) and plays through
 YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink / Bosch themes, queue,
 favorites and lists, lyrics (LRCLIB), autoplay, sleep timer, mini and rolled-up modes, backup/restore.
 Built with Electron; no build step.

@@ -17,4 +17,9 @@ contextBridge.exposeInMainWorld('ymusic', {
   setLabels: l => ipcRenderer.send('labels', l),
   playState: (playing, title) => ipcRenderer.send('player:state', playing, title),
   onCommand: fn => ipcRenderer.on('cmd', (_e, name) => fn(name)),
+  getScale: () => ipcRenderer.invoke('display:scale'),
+  onUpdateAvailable: fn => ipcRenderer.on('update:available', (_e, v) => fn(v)),
+  onUpdateReady: fn => ipcRenderer.on('update:ready', () => fn()),
+  downloadUpdate: () => ipcRenderer.invoke('update:download'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
 });

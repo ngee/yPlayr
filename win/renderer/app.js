@@ -453,6 +453,20 @@ function listsHTML() {
 function trackMenu(t, x, y) {
   const items = [];
   items.push({ label: T('Add to queue'), fn: () => { enqueue(t); toast(T('Added to queue')); } });
+  items.push({ label: T('Play similar'), fn: async () => {
+    spin(true);
+    try {
+      const [artist] = splitTitle(t);
+      const r = await API.search(artist || t.title);
+      const seen = new Set(P.queue.map(x => x.id));
+      const more = r.tracks.filter(x => !seen.has(x.id));
+      if (!more.length) { showNote(); S.error = T('No similar songs found.'); showNote(); return; }
+      more.forEach(x => P.queue.push(withUid(x)));
+      if (P.index == null) { P.index = P.queue.length - more.length; loadCurrent(); }
+      queueChanged(); setTab(1); toast(T('%lld similar songs added', more.length));
+    } catch (e) { S.error = e.message; showNote(); }
+    finally { spin(false); }
+  }});
   items.push({ label: library.isFavorite(t) ? T('Remove from favorites') : T('Add to favorites'), fn: () => favToggle(t) });
   if (S.tab === 2 && view.kind === 'list' && view.ref !== 'forgotten') {
     const i = view.tracks.findIndex(x => x.id === t.id);
@@ -670,7 +684,8 @@ function setMode(m) {
   const app = $('app'); app.className = m;
   const [w, h] = m === 'shade' ? [56, 28] : [151, 76];       // 4 cm x 2 cm at 96 dpi; the rolled-up strip is smaller
   const r = document.documentElement.style; r.setProperty('--vw', w + 'px'); r.setProperty('--vh', h + 'px');
-  $('ytwrap').style.transform = `scale(${w / 400})`;
+  const ywBase = parseInt($('ytwrap').style.width, 10) || 400;
+  $('ytwrap').style.transform = `scale(${w / ywBase})`;
   requestAnimationFrame(() => host.setMode(m, Math.ceil(document.getElementById('app').getBoundingClientRect().height)));
 }
 
@@ -759,7 +774,7 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- start ----------
-(function init() {
+(async function init() {
   // decorative visualizer bars
   $('viz').innerHTML = Array.from({ length: 24 }, (_, i) => `<i style="--d:${(0.35 + ((i * 37) % 17) / 20).toFixed(2)}s;--l:${(-(i * 0.13) % 1).toFixed(2)}s"></i>`).join('');
   $('icSearch').innerHTML = svg('search', 'width="16" height="16"');
@@ -772,5 +787,18 @@ document.addEventListener('keydown', e => {
   $('autoplay').checked = P.autoplay;
   restoreQueue();
   $('vol').value = P.volume; $('saveQueue').hidden = !P.queue.length;
+  const scale = await host.getScale().catch(() => 1);
+  if (scale > 1) $('ytwrap').style.width = Math.round(400 * Math.min(scale, 1.5)) + 'px';
   applyLang(); applyTheme(); if (!settings.lang) askLanguageFirstRun(); setMode('full'); paintSleep(); paintNow(); paintTime(); renderPane(); refreshKey();
+  host.onUpdateAvailable(v => {
+    const t = $('toast'); t.innerHTML = esc(T('Update v%@ available — click to download', v));
+    t.hidden = false; clearTimeout(toastTimer);
+    t.onclick = () => { t.hidden = true; host.downloadUpdate(); t.onclick = null; };
+    toastTimer = setTimeout(() => { t.hidden = true; t.onclick = null; }, 8000);
+  });
+  host.onUpdateReady(() => {
+    const t = $('toast'); t.innerHTML = esc(T('Update ready — click to restart and install'));
+    t.hidden = false; clearTimeout(toastTimer);
+    t.onclick = () => { host.installUpdate(); t.onclick = null; };
+  });
 })();

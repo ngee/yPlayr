@@ -2,10 +2,70 @@
 // - serves the UI from http://localhost (YouTube's embedded player refuses file:// pages, error 153)
 // - keeps the YouTube API key encrypted (Windows DPAPI via safeStorage); the UI never sees it
 // - global shortcuts, media keys, tray, always-on-top, mini / rolled-up window sizes
-const { app, BrowserWindow, ipcMain, globalShortcut, dialog, Menu, Tray, nativeImage, safeStorage, net } = require('electron');
+const { app, BrowserWindow, ipcMain, globalShortcut, dialog, Menu, Tray, nativeImage, safeStorage, net, screen } = require('electron');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
+const { autoUpdater } = require('electron-updater');
+const log = require('electron-log');
+
+// ---------- logging ----------
+log.transports.file.level = 'debug';
+log.transports.console.level = 'debug';
+autoUpdater.logger = log;
+log.info('yPlayr starting', { version: app.getVersion(), platform: process.platform, arch: process.arch });
+process.on('uncaughtException', err => log.error('uncaughtException', err));
+process.on('unhandledRejection', (reason) => log.error('unhandledRejection', reason));
+
+function crc32(buf) {
+  let c = 0xFFFFFFFF;
+  for (const b of buf) { c ^= b; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0); }
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function pngChunk(type, data) {
+  const t = Buffer.from(type, 'ascii');
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(Buffer.concat([t, data])));
+  return Buffer.concat([len, t, data, crc]);
+}
+function makePNG(w, h, draw) {
+  const px = Buffer.alloc(w * h * 4, 0);
+  draw(px, w, h);
+  const raw = Buffer.alloc(h * (1 + w * 4));
+  for (let y = 0; y < h; y++) { raw[y*(1+w*4)] = 0; px.copy(raw, y*(1+w*4)+1, y*w*4, (y+1)*w*4); }
+  const idat = zlib.deflateSync(raw);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8]=8; ihdr[9]=6;
+  return Buffer.concat([
+    Buffer.from([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A]),
+    pngChunk('IHDR', ihdr), pngChunk('IDAT', idat), pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+function toolbarIcon(shape) {
+  return nativeImage.createFromBuffer(makePNG(20, 20, (px, w, h) => {
+    const set = (x, y) => { if (x>=0&&x<w&&y>=0&&y<h) { const i=(y*w+x)*4; px[i]=px[i+1]=px[i+2]=px[i+3]=255; }};
+    if (shape === 'play') {
+      for (let y=2; y<=17; y++) { const t=y<=9?(y-2)/7:(17-y)/8; const xr=Math.round(4+t*11); for(let x=4;x<=xr;x++) set(x,y); }
+    } else if (shape === 'pause') {
+      for (let y=2; y<=17; y++) { for(let x=3;x<=7;x++) set(x,y); for(let x=12;x<=16;x++) set(x,y); }
+    } else if (shape === 'prev') {
+      for(let y=2;y<=17;y++) { set(2,y); set(3,y); }
+      for (let y=2; y<=17; y++) { const t=y<=9?(y-2)/7:(17-y)/8; const xl=Math.round(16-t*9); for(let x=xl;x<=15;x++) set(x,y); }
+    } else if (shape === 'next') {
+      for(let y=2;y<=17;y++) { set(16,y); set(17,y); }
+      for (let y=2; y<=17; y++) { const t=y<=9?(y-2)/7:(17-y)/8; const xr=Math.round(4+t*9); for(let x=4;x<=xr;x++) set(x,y); }
+    }
+  }));
+}
+function updateThumbar(isPlaying) {
+  if (!win) return;
+  win.setThumbarButtons([
+    { tooltip: 'Previous', icon: toolbarIcon('prev'), click: () => send('prev') },
+    { tooltip: isPlaying ? 'Pause' : 'Play', icon: toolbarIcon(isPlaying ? 'pause' : 'play'), click: () => send('toggle') },
+    { tooltip: 'Next', icon: toolbarIcon('next'), click: () => send('next') },
+  ]);
+}
 
 app.setName("yPlayr");
 if (!app.requestSingleInstanceLock()) { app.quit(); }
@@ -71,6 +131,7 @@ ipcMain.handle('store:save', (_e, name, text) => {
 ipcMain.on('info', e => {
   e.returnValue = { region: (app.getLocaleCountryCode && app.getLocaleCountryCode()) || 'US', dataDir: DATA, version: app.getVersion() };
 });
+ipcMain.handle('display:scale', () => screen.getPrimaryDisplay().scaleFactor);
 
 // ---------- API key ----------
 const KEY_FILE = path.join(DATA, 'apikey.bin');
@@ -216,7 +277,7 @@ function buildTray() {
   refreshTray();
 }
 let refreshTray = () => {};
-ipcMain.on('player:state', (_e, p, t) => { playing = !!p; title = String(t || ''); refreshTray(); });
+ipcMain.on('player:state', (_e, p, t) => { playing = !!p; title = String(t || ''); refreshTray(); updateThumbar(playing); });
 
 function registerShortcuts() {
   const map = {
@@ -225,12 +286,30 @@ function registerShortcuts() {
     'Control+Alt+Up': 'volup', 'Control+Alt+Down': 'voldown',
   };
   for (const [acc, cmd] of Object.entries(map)) { try { globalShortcut.register(acc, () => send(cmd)); } catch {} }
+  try {
+    globalShortcut.register('Control+Alt+Y', () => {
+      if (!win) return;
+      if (win.isVisible() && win.isFocused()) win.hide();
+      else { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+    });
+  } catch {}
 }
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(async () => {
   await startServer();
   buildMenu(); createWindow(); buildTray(); registerShortcuts();
+  updateThumbar(false);
+  autoUpdater.autoDownload = false;
+  autoUpdater.checkForUpdates().catch(() => {});
+  autoUpdater.on('update-available', info => {
+    if (win) win.webContents.send('update:available', info.version);
+  });
+  autoUpdater.on('update-downloaded', () => {
+    if (win) win.webContents.send('update:ready');
+  });
 });
+ipcMain.handle('update:download', () => autoUpdater.downloadUpdate());
+ipcMain.handle('update:install', () => autoUpdater.quitAndInstall());
 app.on('will-quit', () => { globalShortcut.unregisterAll(); if (server) server.close(); });
 app.on('window-all-closed', () => app.quit());
