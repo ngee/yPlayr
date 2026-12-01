@@ -10,7 +10,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node test/selftest.js",
-    "dist": "electron-builder --win nsis portable --x64"
+    "dist": "electron-builder --win"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -31,8 +31,19 @@
     "win": {
       "icon": "assets/icon-prince.png",
       "target": [
-        "nsis",
-        "portable"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -44,7 +55,20 @@
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
       "artifactName": "yPlayr-Setup-${version}.${ext}",
-      "shortcutName": "yPlayr"
+      "shortcutName": "yPlayr",
+      "license": "build/license.txt",
+      "installerLanguages": [
+        "en_US",
+        "fr_FR",
+        "de_DE",
+        "it_IT",
+        "es_ES",
+        "pt_PT",
+        "sq_AL",
+        "tr_TR"
+      ],
+      "multiLanguageInstaller": true,
+      "uninstallDisplayName": "yPlayr"
     },
     "portable": {
       "artifactName": "yPlayr-${version}-portable.${ext}"

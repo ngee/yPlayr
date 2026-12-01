@@ -1,0 +1,26 @@
+yPlayr - about this program
+
+yPlayr is a small, quiet companion for the music you already love on YouTube. There is no need to open YouTube
+in a browser: you search for a song, press play, and let it run from a tiny player in the corner of your screen.
+Build a queue, keep your favorites, group songs into your own lists, read the lyrics, set a sleep timer, and roll
+the window up when you just want the music.
+
+WHAT YOU NEED: A YOUTUBE API KEY
+To search YouTube, yPlayr needs a free YouTube Data API v3 key of your own:
+  1. Go to console.cloud.google.com and create a project.
+  2. Enable "YouTube Data API v3".
+  3. Under Credentials, create an API key.
+  4. Paste it into yPlayr the first time you start it (later: Settings).
+The key is encrypted for your Windows account and only used to talk to YouTube.
+
+YOUR PRIVACY
+yPlayr lives entirely on your own computer. There is no account, no sign-in, no cloud service of ours, and no
+analytics, tracking or data collection of any kind. Your favorites, lists, history and settings are plain files on
+your PC. The app only talks to the services it needs to play music: YouTube (your searches and the official
+player) and, for lyrics, the free community database LRCLIB, which receives just the song title and artist.
+Nothing else leaves your computer, and nothing is sent to the author.
+
+The program is provided as is, without warranty. It is not signed, so Windows SmartScreen may show "unknown
+publisher": click "More info" and then "Run anyway" once.
+
+Enjoy, and have fun!
