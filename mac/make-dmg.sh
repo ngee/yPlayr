@@ -46,7 +46,7 @@ tell application "Finder"
     set the bounds of container window to {200, 100, 992, 628}
     set opts to the icon view options of container window
     set arrangement of opts to not arranged
-    set icon size of opts to 132
+    set icon size of opts to 110
     set background picture of opts to (POSIX file "$MNT/.background/bg.png") as alias
     set position of item "yPlayr.app" of container window to {185, 251}
     set position of item "Applications" of container window to {607, 251}
