@@ -1,7 +1,7 @@
 {
   "name": "yplayr",
   "productName": "yPlayr",
-  "version": "1.0.3",
+  "version": "1.1.2",
   "description": "yPlayr: a small personal YouTube music player (Windows)",
   "main": "main.js",
   "author": "ngee",
@@ -72,6 +72,15 @@
     },
     "portable": {
       "artifactName": "yPlayr-${version}-portable.${ext}"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "ngee",
+      "repo": "yPlayr"
     }
+  },
+  "dependencies": {
+    "electron-log": "^5.4.4",
+    "electron-updater": "^6.8.11"
   }
 }
