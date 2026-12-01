@@ -10,7 +10,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node test/selftest.js",
-    "dist": "electron-builder --win portable nsis"
+    "dist": "electron-builder --win nsis portable --x64"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -19,9 +19,35 @@
   "build": {
     "appId": "com.slubach.yplayr",
     "productName": "yPlayr",
-    "files": ["main.js", "preload.js", "renderer/**/*", "assets/**/*"],
-    "directories": { "output": "dist" },
-    "win": { "icon": "assets/icon-prince.png", "target": ["portable", "nsis"] },
-    "nsis": { "oneClick": true, "perMachine": false }
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "assets/icon-prince.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "yPlayr-Setup-${version}.${ext}",
+      "shortcutName": "yPlayr"
+    },
+    "portable": {
+      "artifactName": "yPlayr-${version}-portable.${ext}"
+    }
   }
 }
