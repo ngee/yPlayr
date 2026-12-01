@@ -59,7 +59,7 @@ const PINKS = 10;
 const hex = h => '#' + h.toString(16).padStart(6, '0');
 const parse = (s, d) => { try { return s ? JSON.parse(s) : d; } catch { return d; } };
 
-const settings = Object.assign({ themeIndex: 5, autoplay: true, blocked: [], lang: null }, parse(host.load('settings'), {}));
+const settings = Object.assign({ themeIndex: 5, dark: false, autoplay: true, blocked: [], lang: null }, parse(host.load('settings'), {}));
 curLang = detectLang(settings.lang);
 const saveSettings = () => host.save('settings', JSON.stringify(settings));
 const blocked = () => settings.blocked;
@@ -67,6 +67,7 @@ const blocked = () => settings.blocked;
 function applyTheme() {
   if (!SHADES[settings.themeIndex]) settings.themeIndex = 5;
   const s = SHADES[settings.themeIndex];
+  document.documentElement.dataset.theme = settings.dark ? 'dark' : 'light';
   const r = document.documentElement.style;
   r.setProperty('--accent', hex(s.hex));
   r.setProperty('--accent-rgb', [(s.hex >> 16) & 255, (s.hex >> 8) & 255, s.hex & 255].join(','));
@@ -651,10 +652,14 @@ $('bColour').onclick = () => {
     <h5 style="margin-top:12px">Bosch</h5><div class="sw">${SHADES.map((_, i) => i).filter(i => i >= PINKS).map(sw).join('')}</div>
     <div class="muted small" style="margin-top:8px" id="themeName">${SHADES[settings.themeIndex].name}</div>
     <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
-    <h5>${T('Mode')}</h5><div style="display:flex;justify-content:space-between">☀ ${T('Light')} <span style="color:var(--accent)">✓</span></div>
-    <div class="muted" style="display:flex;justify-content:space-between;align-items:center"><span style="opacity:.6">🌙 ${T('Dark')}</span> <i style="font-weight:800;font-size:13px;color:var(--ink)">Hell No !!</i></div>`;
+    <h5>${T('Mode')}</h5>
+    <button data-mode="light" class="modebtn">☀ ${T('Light')} <span style="color:var(--accent)">${settings.dark ? '' : '✓'}</span></button>
+    <button data-mode="dark" class="modebtn">🌙 ${T('Dark')} <span style="color:var(--accent)">${settings.dark ? '✓' : ''}</span></button>`;
   pop.hidden = false;
-  pop.onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; settings.themeIndex = +b.dataset.i; saveSettings(); applyTheme(); $('bColour').click(); $('bColour').click(); };
+  pop.onclick = e => {
+    const m = e.target.closest('button[data-mode]');
+    if (m) { settings.dark = m.dataset.mode === 'dark'; saveSettings(); applyTheme(); $('bColour').click(); $('bColour').click(); return; }
+    const b = e.target.closest('button[data-i]'); if (!b) return; settings.themeIndex = +b.dataset.i; saveSettings(); applyTheme(); $('bColour').click(); $('bColour').click(); };
 };
 $('keySave').onclick = saveKey; $('keyDraft').addEventListener('keydown', e => { if (e.key === 'Enter') saveKey(); });
 async function saveKey() { const v = $('keyDraft').value.trim(); if (!v) return; await host.setKey(v); $('keyDraft').value = ''; refreshKey(); }

@@ -101,6 +101,7 @@ queue / Favorites / your lists to reorder. The tray icon has play / next / previ
 
 ## Differences from the Mac app
 
+* Dark mode: colour button (bottom left) -> Mode -> Dark. The Mac app stays light only.
 * The picture is 4 x 2 cm at standard 96 dpi (Windows cannot report the real screen size).
 * Tray icon instead of the menu-bar mini player; the Dock icon swap becomes the taskbar/window icon.
 * Remove a song from queue/list with the x button instead of swipe-to-delete.
