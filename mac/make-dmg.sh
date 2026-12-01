@@ -33,6 +33,14 @@ To search YouTube, yPlayr needs a free YouTube Data API v3 key of your own:
 The key is stored in your Mac's Keychain and only used to talk to YouTube. The free daily quota is plenty
 for personal use (roughly 100 searches a day).
 
+YOUR PRIVACY
+yPlayr lives entirely on your own computer. There is no account, no sign-in, no cloud service of ours, and no
+analytics, tracking or data collection of any kind. Your favorites, lists, history and settings are plain files
+on your Mac, and your API key stays in your Keychain.
+The app only talks to the services it needs to play music: YouTube (your searches, using your own API key, and
+the official player) and, for lyrics, the free community database LRCLIB, which receives just the song title and
+artist. Nothing else leaves your Mac, and nothing is sent to the author.
+
 INSTALL
 1. Drag yPlayr onto the Applications folder next to it.
 2. Open Applications and double-click yPlayr.
