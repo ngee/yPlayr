@@ -42,7 +42,7 @@ rem ---- 2. Dependencies, then start ----
 :have_node
 if not exist node_modules (
   echo First run: installing dependencies, this takes a minute...
-  call npm install --no-audit --no-fund
+  call npm install --no-audit --no-fund --silent
   if errorlevel 1 (
     echo npm install failed. Check your internet connection.
     pause
