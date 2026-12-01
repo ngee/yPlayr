@@ -14,8 +14,8 @@ struct SettingsView: View {
                 Button(L("Save")) { keys.save(text); text = "" }.disabled(text.isEmpty)
                 Button(L("Remove key"), role: .destructive) { keys.save("") }
                 Spacer()
-                Text(keys.apiKey.isEmpty ? "No key stored" : "Key stored in Keychain")
-                    .font(.caption).foregroundStyle(.secondary)
+                Text(keys.saveError ?? (keys.apiKey.isEmpty ? "No key stored" : "Key stored in Keychain"))
+                    .font(.caption).foregroundStyle(keys.saveError == nil ? Color.secondary : Color.red)
             }
         }
         .padding(20)
