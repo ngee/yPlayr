@@ -5,6 +5,45 @@ YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink / 
 favorites and lists, lyrics (LRCLIB), autoplay, sleep timer, mini and rolled-up modes, backup/restore.
 Built with Electron; no build step.
 
+## The idea
+
+yPlayr is a small, quiet companion for the music you already love on YouTube. There is no need to open YouTube
+in a browser: you search for a song, press play, and let it run from a tiny player in the corner of your screen. Build a queue, keep your favorites, group songs into your own
+lists, read the lyrics, set a sleep timer, and roll the window up when you just want the music.
+
+The sound still comes from YouTube's own official embedded player, so nothing is ripped or downloaded and
+the artists are credited as usual. yPlayr simply gives you a calmer, tidier way to get there. Your favorites and
+lists stay on your own computer.
+
+## What you need: a YouTube API key
+
+To search YouTube, the app needs a free **YouTube Data API v3** key of your own (it is never part of the app
+or this repository):
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com) and create a project.
+2. Enable "YouTube Data API v3".
+3. Under Credentials, create an API key.
+4. Paste it into yPlayr the first time you start it (later: Settings).
+
+The key is stored only on your machine (macOS Keychain / Windows DPAPI). The free daily quota is plenty for
+personal use: roughly 100 searches a day.
+
+## Your privacy
+
+yPlayr lives entirely on your own computer. There is no account, no sign-in, no cloud service of ours, and no
+analytics, tracking or data collection of any kind. Your favorites, lists, history and settings are plain files on
+your machine, and your API key stays in your Keychain (macOS) or is encrypted for your Windows account.
+
+The app only talks to the services it needs to play music: YouTube (your searches, using your own API key, and the
+official player) and, for lyrics, the free community database LRCLIB, which receives just the song title and artist.
+Nothing else leaves your computer, and nothing is sent to the author.
+
+## Feedback and feature requests
+
+Ideas, wishes and bug reports are welcome. Open an issue in the **Issues** tab of this repository and pick
+"Feature request" or "Bug report"; a short description of what you would like and why is all it needs.
+Please never include your API key in an issue.
+
 ## Run it (Windows 11)
 
 1. Install Node.js LTS from https://nodejs.org (once).
