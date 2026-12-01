@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>yPlayr</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg"></div>
+<div id="app" class="full">
+
+  <header id="now">
+    <div id="vbox"><div id="ytwrap"><div id="p"></div></div></div>
+    <div class="info">
+      <div id="title" class="marquee"><span>Nothing playing</span></div>
+      <div id="channel">Search for a song below</div>
+      <div id="viz"></div>
+      <div id="progress">
+        <input type="range" id="seek" min="0" max="1" step="0.1" value="0">
+        <div class="times"><span id="tcur">0:00</span><span id="tdur">0:00</span></div>
+      </div>
+      <div class="transport">
+        <button id="bShuffle" class="ib toggle" title="Shuffle"></button>
+        <button id="bPrev" class="ib" title="Previous"></button>
+        <button id="bPlay" class="ib big" title="Play / Pause"></button>
+        <button id="bStop" class="ib" title="Stop"></button>
+        <button id="bNext" class="ib" title="Next"></button>
+        <button id="bRepeat" class="ib toggle" title="Repeat all"></button>
+        <span class="grow"></span>
+        <span id="volIcon" class="muted"></span>
+        <input type="range" id="vol" min="0" max="100" value="80" title="Volume">
+        <button id="bExpand" class="ib shadeonly" title="Expand"></button>
+      </div>
+    </div>
+    <button id="bExpandMini" class="ib miniexpand" title="Expand"></button>
+    <div id="thin"><div id="thinbar"></div></div>
+  </header>
+
+  <main id="browser">
+    <div id="keysetup" hidden>
+      <h3>Paste your YouTube API key</h3>
+      <input type="password" id="keyDraft" placeholder="AIzaSy…" autocomplete="off">
+      <button id="keySave" class="btn">Save key</button>
+      <p class="muted small">Stored encrypted on this PC (Windows data protection) and never leaves it, except to talk to YouTube.</p>
+    </div>
+
+    <div id="searchpane">
+      <div class="searchbox">
+        <span id="icSearch" class="muted"></span>
+        <input id="query" type="text" placeholder="Search YouTube music" autocomplete="off" spellcheck="false">
+        <span id="spin" class="spin" hidden></span>
+      </div>
+      <div id="suggest" hidden></div>
+
+      <div class="seg" id="tabs">
+        <button class="on" data-v="0">Results</button>
+        <button data-v="1" id="tabQueue">Queue (0)</button>
+        <button data-v="2">Lists</button>
+        <button data-v="3">Lyrics</button>
+      </div>
+
+      <div id="hiddenNote" class="note muted" hidden></div>
+      <div id="errorNote" class="note err" hidden></div>
+      <div id="queueBar" hidden>
+        <label class="switch small"><input type="checkbox" id="autoplay"><span class="sl"></span> Autoplay similar songs</label>
+        <span class="grow"></span>
+        <button id="saveQueue" class="btn small" hidden>Save queue as list…</button>
+      </div>
+
+      <div id="pane"></div>
+    </div>
+  </main>
+
+  <footer id="foot">
+    <button id="bPin" class="btn small toggle"></button>
+    <button id="bColour" class="btn small" title="Colour"></button>
+    <button id="bSleep" class="btn small" title="Sleep timer"></button>
+    <span class="grow"></span>
+    <button id="bLang" class="btn small"></button>
+    <button id="bSettings" class="btn small" title="Settings (Ctrl+,)">⚙</button>
+    <button id="bShade" class="btn small" title="Roll up to a thin strip"></button>
+    <button id="bMini" class="btn small" title="Mini mode"></button>
+  </footer>
+</div>
+
+<div id="toast" hidden></div>
+<div id="menu" hidden></div>
+<div id="popover" hidden></div>
+<div id="modal" hidden></div>
+
+<script src="lang.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
