@@ -86,3 +86,13 @@ Choosing the speaker is done with the normal macOS Sound controls; the app has n
 
 Bosch artwork: details of *The Garden of Earthly Delights* (c. 1500), public domain, via Wikimedia Commons.
 Lyrics: LRCLIB.
+
+---
+
+Enjoy, and have fun!
+
+```
+  /\_/\      ♪  ♫
+ ( o.o )  ♪
+  > ^ <   ♫  yPlayr
+```

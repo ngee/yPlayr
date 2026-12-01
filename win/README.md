@@ -57,3 +57,13 @@ queue / Favorites / your lists to reorder. The tray icon has play / next / previ
 ## Self-test
 
 `npm test` checks library, backup (including Mac backups), lyrics parsing, link parsing and the playability filter. No network.
+
+---
+
+Enjoy, and have fun!
+
+```
+  /\_/\      ♪  ♫
+ ( o.o )  ♪
+  > ^ <   ♫  yPlayr
+```
