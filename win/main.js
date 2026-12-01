@@ -71,18 +71,26 @@ ipcMain.on('info', e => {
 // ---------- API key ----------
 const KEY_FILE = path.join(DATA, 'apikey.bin');
 async function readKey() {
+  let buf;
+  try { buf = fs.readFileSync(KEY_FILE); } catch { return ''; }
   try {
-    const buf = fs.readFileSync(KEY_FILE);
-    return safeStorage.isAsyncEncryptionAvailable() ? await safeStorage.decryptStringAsync(buf) : buf.toString('utf8');
-  } catch { return ''; }
+    if (await safeStorage.isAsyncEncryptionAvailable()) {
+      const r = await safeStorage.decryptStringAsync(buf);      // resolves to { result, shouldReEncrypt }
+      const k = String((r && r.result) != null ? r.result : '').trim();
+      if (k) return k;
+    }
+  } catch {}
+  const plain = buf.toString('utf8').trim();                    // keys saved unencrypted when encryption was unavailable
+  return /^[A-Za-z0-9_-]{20,80}$/.test(plain) ? plain : '';
 }
 ipcMain.handle('key:has', async () => !!(await readKey()));
 ipcMain.handle('key:set', async (_e, k) => {
   k = String(k || '').trim();
   if (!k) return false;
   fs.mkdirSync(DATA, { recursive: true });
-  fs.writeFileSync(KEY_FILE, safeStorage.isAsyncEncryptionAvailable() ? await safeStorage.encryptStringAsync(k) : Buffer.from(k, 'utf8'));
-  return true;
+  const enc = await safeStorage.isAsyncEncryptionAvailable() ? await safeStorage.encryptStringAsync(k) : Buffer.from(k, 'utf8');
+  fs.writeFileSync(KEY_FILE, enc);
+  return (await readKey()) === k;                               // only report success if it reads back
 });
 ipcMain.handle('key:clear', () => { try { fs.unlinkSync(KEY_FILE); } catch {} return true; });
 
