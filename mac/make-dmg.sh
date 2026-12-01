@@ -30,6 +30,36 @@ Your favorites, lists and history live in ~/Library/Application Support/YMusic/
 Back up with File > Export Library. To uninstall, drag yPlayr from Applications to the Trash.
 TXT
 
+# Styled window: pink background, app on the left, Applications on the right
+mkdir "$STAGE/.background"
+swift scripts/dmg-background.swift "$STAGE/.background/bg.png"
+RW="$(mktemp -d)/rw.dmg"
+hdiutil create -volname "yPlayr" -srcfolder "$STAGE" -ov -format UDRW "$RW" >/dev/null
+MNT=$(hdiutil attach "$RW" -noverify -noautoopen | sed -n 's|.*\(/Volumes/.*\)$|\1|p' | head -1)
+osascript <<OSA || echo "(could not style the window; the dmg still works)"
+tell application "Finder"
+  tell disk "yPlayr"
+    open
+    set current view of container window to icon view
+    set toolbar visible of container window to false
+    set statusbar visible of container window to false
+    set the bounds of container window to {200, 120, 800, 520}
+    set opts to the icon view options of container window
+    set arrangement of opts to not arranged
+    set icon size of opts to 100
+    set background picture of opts to (POSIX file "$MNT/.background/bg.png") as alias
+    set position of item "yPlayr.app" of container window to {140, 190}
+    set position of item "Applications" of container window to {460, 190}
+    close
+    open
+    update without registering applications
+    delay 2
+    close
+  end tell
+end tell
+OSA
+sync
+hdiutil detach "$MNT" >/dev/null
 rm -f "$OUT"
-hdiutil create -volname "yPlayr" -srcfolder "$STAGE" -ov -format UDZO "$OUT" >/dev/null
+hdiutil convert "$RW" -format UDZO -o "$OUT" >/dev/null
 echo "Created $OUT"

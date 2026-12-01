@@ -16,13 +16,12 @@ Requires Xcode (command-line tools) and macOS 14 or newer.
 
 The first time, right-click the app → Open (it is only ad-hoc signed).
 
-## Installers
+## Installer
 
 ```
-./make-pkg.sh       # yPlayr-<version>-mac.pkg on the Desktop: double-click, click Continue/Install, lands in /Applications
-./make-dmg.sh       # yPlayr-<version>-mac.dmg: drag-to-Applications disk image
+./build.sh && ./make-dmg.sh   # yPlayr-<version>-mac.dmg on the Desktop
 ```
-Run `./build.sh` first. Both are unsigned: right-click -> Open the first time.
+Open the dmg and drag yPlayr onto Applications. It is unsigned: right-click -> Open the first time.
 
 ## Versions (git)
 
