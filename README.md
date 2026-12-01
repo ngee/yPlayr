@@ -3,6 +3,9 @@
 A small personal YouTube music player: it searches with your own YouTube Data API key and plays through
 YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink and Bosch themes.
 
+<!-- Screenshot: drag and drop an image here in GitHub's editor to replace this line -->
+![yPlayr screenshot](docs/screenshot.png)
+
 ## The idea
 
 yPlayr is a small, quiet companion for the music you already love on YouTube. There is no need to open YouTube
