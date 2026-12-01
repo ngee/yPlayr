@@ -21,6 +21,15 @@ let win = null, tray = null, server = null, port = 0, mode = 'full', playing = f
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' https://www.youtube.com",
+  "frame-src https://www.youtube.com",
+  "img-src 'self' https://*.ytimg.com",
+  "style-src 'self' 'unsafe-inline'",
+  "connect-src https://www.googleapis.com https://lrclib.net",
+].join('; ');
+
 function startServer() {
   return new Promise(resolve => {
     server = http.createServer((req, res) => {
@@ -31,7 +40,10 @@ function startServer() {
       if (!file.startsWith(base + path.sep)) { res.writeHead(403).end(); return; }
       fs.readFile(file, (err, buf) => {
         if (err) { res.writeHead(404).end('not found'); return; }
-        res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }).end(buf);
+        const headers = { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
+          'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
+          'Content-Security-Policy': CSP };
+        res.writeHead(200, headers).end(buf);
       });
     });
     server.listen(0, '127.0.0.1', () => { port = server.address().port; resolve(); });
@@ -58,18 +70,18 @@ ipcMain.on('info', e => {
 
 // ---------- API key ----------
 const KEY_FILE = path.join(DATA, 'apikey.bin');
-function readKey() {
+async function readKey() {
   try {
     const buf = fs.readFileSync(KEY_FILE);
-    return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(buf) : buf.toString('utf8');
+    return safeStorage.isAsyncEncryptionAvailable() ? await safeStorage.decryptStringAsync(buf) : buf.toString('utf8');
   } catch { return ''; }
 }
-ipcMain.handle('key:has', () => !!readKey());
-ipcMain.handle('key:set', (_e, k) => {
+ipcMain.handle('key:has', async () => !!(await readKey()));
+ipcMain.handle('key:set', async (_e, k) => {
   k = String(k || '').trim();
   if (!k) return false;
   fs.mkdirSync(DATA, { recursive: true });
-  fs.writeFileSync(KEY_FILE, safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(k) : Buffer.from(k, 'utf8'));
+  fs.writeFileSync(KEY_FILE, safeStorage.isAsyncEncryptionAvailable() ? await safeStorage.encryptStringAsync(k) : Buffer.from(k, 'utf8'));
   return true;
 });
 ipcMain.handle('key:clear', () => { try { fs.unlinkSync(KEY_FILE); } catch {} return true; });
@@ -83,7 +95,7 @@ async function getJson(url, headers) {
   } catch (e) { return { status: 0, json: null, error: String(e.message || e) }; }
 }
 ipcMain.handle('yt:get', async (_e, p, params) => {
-  const key = readKey();
+  const key = await readKey();
   if (!key) return { status: 0, error: 'nokey' };
   const u = new URL('https://www.googleapis.com/youtube/v3/' + p);
   for (const [k, v] of Object.entries(params || {})) u.searchParams.set(k, v);
@@ -98,14 +110,15 @@ ipcMain.handle('http:json', (_e, url, params) => {
 });
 
 // ---------- window ----------
-function iconPath(name) { return path.join(__dirname, 'assets', (name || 'icon-prince') + '.png'); }
+const ALLOWED_ICONS = new Set(['icon-prince', 'icon-music', 'icon-ear', 'icon-city']);
+function iconPath(name) { return path.join(__dirname, 'assets', (ALLOWED_ICONS.has(name) ? name : 'icon-prince') + '.png'); }
 
 function createWindow() {
   win = new BrowserWindow({
     width: WIDTH.full, height: FULL_HEIGHT, useContentSize: true, resizable: false, maximizable: false, fullscreenable: false,
     autoHideMenuBar: true, title: "yPlayr", backgroundColor: '#ffffff', icon: iconPath(),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false,
-      sandbox: false, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false },
+      sandbox: true, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false },
   });
   win.loadURL('http://localhost:' + port + '/');
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
