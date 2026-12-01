@@ -36,6 +36,12 @@ personal use: roughly 100 searches a day.
 Both apps are called **yPlayr**, share one version number (`mac/VERSION`), and use the same library backup
 format (File -> Export Library on one, Import on the other). The API key is never in the source.
 
+## Feedback and feature requests
+
+Ideas, wishes and bug reports are welcome. Open an issue in the **Issues** tab of this repository and pick
+"Feature request" or "Bug report"; a short description of what you would like and why is all it needs.
+Please never include your API key in an issue.
+
 ## Languages
 
 English (default), Français, Deutsch, Italiano, Español, Português (Portugal), Shqip, Türkçe. Each app asks once on its
