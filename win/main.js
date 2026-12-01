@@ -121,10 +121,14 @@ ipcMain.handle('http:json', (_e, url, params) => {
 const ALLOWED_ICONS = new Set(['icon-prince', 'icon-music', 'icon-ear', 'icon-city']);
 function iconPath(name) { return path.join(__dirname, 'assets', (ALLOWED_ICONS.has(name) ? name : 'icon-prince') + '.png'); }
 
+function startsDark() {
+  try { return !!JSON.parse(fs.readFileSync(path.join(DATA, FILES.settings), 'utf8')).dark; } catch { return false; }
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: WIDTH.full, height: FULL_HEIGHT, useContentSize: true, resizable: false, maximizable: false, fullscreenable: false,
-    autoHideMenuBar: true, title: "yPlayr", backgroundColor: '#ffffff', icon: iconPath(),
+    autoHideMenuBar: true, title: "yPlayr", backgroundColor: startsDark() ? '#1b1b1f' : '#ffffff', icon: iconPath(),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false,
       sandbox: true, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false },
   });
