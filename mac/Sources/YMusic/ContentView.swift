@@ -53,28 +53,32 @@ struct StudioView: View {
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
                 Button { player.shuffle.toggle() } label: { Image(systemName: "shuffle").foregroundStyle(player.shuffle ? theme.color : .primary) }
-                    .accessibilityLabel(L("Shuffle")).accessibilityValue(player.shuffle ? "On" : "Off")
+                    .accessibilityLabel(L("Shuffle")).accessibilityValue(player.shuffle ? L("On") : L("Off"))
                 Button { player.previous() } label: { Image(systemName: "backward.fill") }
-                    .accessibilityLabel("Previous song")
+                    .accessibilityLabel(L("Previous Song"))
                 Button { player.togglePlay() } label: { Image(systemName: player.isPlaying ? "pause.fill" : "play.fill") }
-                    .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+                    .accessibilityLabel(player.isPlaying ? L("Pause") : L("Play"))
                 Button { player.next() } label: { Image(systemName: "forward.fill") }
-                    .accessibilityLabel("Next song")
+                    .accessibilityLabel(L("Next Song"))
                 Button { player.cycleRepeat() } label: {
                     Image(systemName: player.repeatOne ? "repeat.1" : "repeat").foregroundStyle(player.repeatMode == .off ? Color.primary : theme.color)
                 }
-                .help("Repeat: " + player.repeatMode.label)
-                .accessibilityLabel("Repeat").accessibilityValue(player.repeatMode.label)
+                .help(L("Repeat") + ": " + player.repeatMode.label)
+                .accessibilityLabel(L("Repeat")).accessibilityValue(player.repeatMode.label)
             }
             ToolbarItem(placement: .principal) {
                 NowPlayingPill(player: player, clock: player.clock)
                     .frame(minWidth: 180, idealWidth: 340, maxWidth: 520)
             }
+            ToolbarItem(placement: .primaryAction) {
+                SettingsLink { Image(systemName: "gearshape") }
+                    .help(L("Settings") + " (⌘,)").accessibilityLabel(L("Settings"))
+            }
             ToolbarItemGroup(placement: .primaryAction) {
                 HStack(spacing: 4) {
                     Image(systemName: "speaker.fill").font(.caption).foregroundStyle(.secondary)
                     Slider(value: $player.volume, in: 0...100).frame(width: 60).controlSize(.small)
-                        .accessibilityLabel("Volume").accessibilityValue("\(Int(player.volume)) percent")
+                        .accessibilityLabel(L("Volume")).accessibilityValue(L("%lld percent", Int(player.volume)))
                     Image(systemName: "speaker.wave.3.fill").font(.caption).foregroundStyle(.secondary)
                 }
                 Menu {
@@ -84,14 +88,14 @@ struct StudioView: View {
                     Button(L("After this song")) { player.sleepAfterSong(); show(L("Stops after this song")) }
                     if player.sleepActive { Divider(); Button(L("Cancel timer")) { player.cancelSleep(); show(L("Timer cancelled")) } }
                 } label: { Image(systemName: player.sleepActive ? "moon.zzz.fill" : "moon.zzz") }
-                    .help(L("Sleep")).accessibilityLabel("Sleep timer").accessibilityValue(player.sleepActive ? "Active" : "Off")
+                    .help(L("Sleep")).accessibilityLabel(L("Sleep timer")).accessibilityValue(player.sleepActive ? L("Active") : L("Off"))
                 Button { if showInspector && inspectorTab == 1 { showInspector = false } else { inspectorTab = 1; showInspector = true } } label: { Image(systemName: "quote.bubble") }
                     .help(L("Lyrics")).keyboardShortcut("l", modifiers: [.command, .option])
-                    .accessibilityLabel("Lyrics")
+                    .accessibilityLabel(L("Lyrics"))
                 Button { if showInspector && inspectorTab == 0 { showInspector = false } else { inspectorTab = 0; showInspector = true } } label: { Image(systemName: "list.bullet") }
                     .keyboardShortcut("q", modifiers: [.command, .option])
                     .help(L("Queue (%lld)", player.queue.count))
-                    .accessibilityLabel("Queue and lyrics panel").accessibilityValue(showInspector ? "Shown" : "Hidden")
+                    .accessibilityLabel(L("Queue and lyrics panel")).accessibilityValue(showInspector ? L("Shown") : L("Hidden"))
             }
         }
         .inspector(isPresented: $showInspector) {
@@ -134,20 +138,25 @@ struct StudioView: View {
 
     private var sidebar: some View {
         VStack(spacing: 0) {
+            HStack(spacing: 0) {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField(L("Search YouTube music"), text: $query)
                     .textFieldStyle(.plain).focused($searchFocused)
                     .onSubmit { runSearch() }
-                    .accessibilityLabel("Search")
+                    .accessibilityLabel(L("Search"))
                 if searching { ProgressView().controlSize(.small) }
                 else if !query.isEmpty {
                     Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
-                        .buttonStyle(.plain).accessibilityLabel("Clear search")
+                        .buttonStyle(.plain).accessibilityLabel(L("Clear search"))
                 }
             }
             .padding(7).background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
-            .padding([.horizontal, .top], 10).padding(.bottom, 4)
+            .padding(.leading, 10).padding(.top, 10).padding(.bottom, 4)
+            SettingsLink { Image(systemName: "gearshape").font(.title3).foregroundStyle(.secondary) }
+                .buttonStyle(.plain).padding(.top, 6).padding(.trailing, 10).padding(.leading, 4)
+                .help(L("Settings") + " (⌘,)").accessibilityLabel(L("Settings"))
+            }
             .background(Button("") { page = .search; searchFocused = true }.keyboardShortcut("f", modifiers: .command).opacity(0).accessibilityHidden(true))
             List(selection: Binding(get: { page }, set: { if let p = $0 { page = p } })) {
                 Section {
@@ -183,15 +192,15 @@ struct StudioView: View {
                     .fixedSize()
                 HStack(spacing: 10) {
                     Toggle(isOn: $pinned) { Image(systemName: "pin") }.toggleStyle(.button).controlSize(.small).help(L("Keep window on top"))
-                        .accessibilityLabel("Keep window on top")
+                        .accessibilityLabel(L("Keep window on top"))
                     Button { showAppearance.toggle() } label: { Image(systemName: "paintpalette") }
-                        .controlSize(.small).help(L("Colour")).accessibilityLabel("Colour and theme")
+                        .controlSize(.small).help(L("Colour")).accessibilityLabel(L("Colour and theme"))
                         .popover(isPresented: $showAppearance) { AppearanceView() }
                     LanguageMenu().menuStyle(.button).controlSize(.small).fixedSize().labelStyle(.iconOnly)
                     Button { if showInspector && inspectorTab == 1 { showInspector = false } else { inspectorTab = 1; showInspector = true } } label: { Image(systemName: "quote.bubble") }
-                        .controlSize(.small).help(L("Lyrics")).accessibilityLabel("Lyrics")
+                        .controlSize(.small).help(L("Lyrics")).accessibilityLabel(L("Lyrics"))
                     Button { UIStyle.set(.classic) } label: { Image(systemName: "rectangle.compress.vertical") }
-                        .controlSize(.small).help("Switch to the small player (⌥⌘1)").accessibilityLabel("Switch to small player view")
+                        .controlSize(.small).help(L("Switch to the small player (⌥⌘1)")).accessibilityLabel(L("Switch to small player view"))
                 }
             }
             .padding(10)
@@ -222,7 +231,7 @@ struct StudioView: View {
                 shelf(L("Favorites"), library.favorites, ref: .favorites)
                 if library.playlists.contains(where: { !$0.tracks.isEmpty }) {
                     Divider()
-                    Text("My lists").font(.largeTitle.bold())
+                    Text(L("My lists")).font(.largeTitle.bold())
                     ForEach(library.playlists) { pl in
                         shelf(pl.name, pl.tracks, ref: .playlist(pl.id))
                     }
@@ -267,7 +276,7 @@ struct StudioView: View {
         .contextMenu { trackMenu(t, in: nil) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(t.title), \(t.channel)")
-        .accessibilityHint("Plays this song")
+        .accessibilityHint(L("Plays this song"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, play)
     }
@@ -362,7 +371,7 @@ struct StudioView: View {
                     Text(L("Lyrics")).tag(1)
                 }.pickerStyle(.segmented).labelsHidden()
                 Button { showInspector = false } label: { Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(.secondary) }
-                    .buttonStyle(.plain).help("Close panel").accessibilityLabel("Close lyrics and queue panel")
+                    .buttonStyle(.plain).help(L("Close panel")).accessibilityLabel(L("Close lyrics and queue panel"))
                     .keyboardShortcut(.escape, modifiers: [])
             }.padding([.horizontal, .top], 12)
             if inspectorTab == 1 {
@@ -374,7 +383,7 @@ struct StudioView: View {
                     Spacer()
                     if !player.queue.isEmpty {
                         Button { nameText = ""; prompt = .saveQueue } label: { Image(systemName: "square.and.arrow.down") }
-                            .help(L("Save queue as list…")).controlSize(.small).accessibilityLabel("Save queue as list")
+                            .help(L("Save queue as list…")).controlSize(.small).accessibilityLabel(L("Save queue as list"))
                     }
                 }.padding(.horizontal, 12)
                 List {
@@ -391,7 +400,7 @@ struct StudioView: View {
                         .contentShape(Rectangle())
                         .onTapGesture { player.playQueue(at: i) }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(i + 1). \(t.title), \(t.channel)\(i == player.index ? ", now playing" : "")")
+                        .accessibilityLabel("\(i + 1). \(t.title), \(t.channel)\(i == player.index ? ", " + L("now playing") : "")")
                         .accessibilityAddTraits(.isButton)
                         .accessibilityAction(.default) { player.playQueue(at: i) }
                     }
@@ -435,7 +444,7 @@ struct StudioView: View {
 
     @ViewBuilder private func trackMenu(_ t: Track, in ref: ListRef?) -> some View {
         Button(L("Add to queue")) { player.enqueue(t); show(L("Added to queue")) }
-        Button(library.isFavorite(t) ? "Remove from favorites" : "Add to favorites") {
+        Button(library.isFavorite(t) ? L("Remove from favorites") : L("Add to favorites")) {
             if !library.toggleFavorite(t) { show(L("Already in Favorites")); return }
             show(L(library.isFavorite(t) ? "Added to Favorites" : "Removed from Favorites"))
         }
@@ -572,20 +581,20 @@ struct SongRow<Menu_: View>: View {
             Button(action: toggleFavorite) {
                 Image(systemName: favorite ? "heart.fill" : "heart").foregroundStyle(favorite ? Color.red : Color.secondary)
             }.buttonStyle(.plain).opacity(hover || favorite ? 1 : 0)
-                .accessibilityLabel(favorite ? "Remove from favorites" : "Add to favorites")
+                .accessibilityLabel(favorite ? L("Remove from favorites") : L("Add to favorites"))
             Menu { menu() } label: { Image(systemName: "ellipsis").foregroundStyle(.secondary) }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().opacity(hover ? 1 : 0)
-                .accessibilityLabel("More actions for \(track.title)")
+                .accessibilityLabel(L("More actions for %@", track.title))
         }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
         .onHover { hover = $0 }
         .onTapGesture(count: 2, perform: play)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(number). \(track.title), \(track.channel)\(playing ? (isPlaying ? ", now playing" : ", current song, paused") : "")")
+        .accessibilityLabel("\(number). \(track.title), \(track.channel)\(playing ? ", " + (isPlaying ? L("now playing") : L("current song, paused")) : "")")
         .accessibilityAction(.default, play)
-        .accessibilityAction(named: "Play", play)
-        .accessibilityAction(named: favorite ? "Remove from favorites" : "Add to favorites", toggleFavorite)
+        .accessibilityAction(named: L("Play"), play)
+        .accessibilityAction(named: favorite ? L("Remove from favorites") : L("Add to favorites"), toggleFavorite)
     }
 }
 
@@ -613,8 +622,8 @@ struct NowPlayingPill: View {
                                player.isSeeking = editing
                                if !editing { player.seek(to: clock.position) }
                            }).controlSize(.mini)
-                        .accessibilityLabel("Song position")
-                        .accessibilityValue("\(fmt(clock.position)) of \(fmt(clock.duration))")
+                        .accessibilityLabel(L("Song position"))
+                        .accessibilityValue(L("%@ of %@", fmt(clock.position), fmt(clock.duration)))
                     Text("-" + fmt(max(clock.duration - clock.position, 0))).monospacedDigit()
                 }.font(.system(size: 9)).foregroundStyle(.secondary)
             }
@@ -623,7 +632,7 @@ struct NowPlayingPill: View {
         .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.08)))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(player.current.map { "Now playing: \($0.title), \($0.channel)" } ?? "Nothing playing")
+        .accessibilityLabel(player.current.map { L("Now playing: %@, %@", $0.title, $0.channel) } ?? L("Nothing playing"))
     }
 
     private func fmt(_ s: Double) -> String { let n = Int(max(s, 0)); return String(format: "%d:%02d", n / 60, n % 60) }

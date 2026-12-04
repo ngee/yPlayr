@@ -63,9 +63,9 @@ struct LyricsView: View {
     @ViewBuilder private func translateBar(_ l: Lyrics) -> some View {
         if #available(macOS 15.0, *), foreign != nil {
             HStack {
-                Toggle(isOn: $showTranslation) { Text("Translate to English") }
+                Toggle(isOn: $showTranslation) { Text(L("Translate to English")) }
                     .toggleStyle(.switch).controlSize(.mini).font(.caption2)
-                    .accessibilityLabel("Translate lyrics to English")
+                    .accessibilityLabel(L("Translate lyrics to English"))
                 Spacer()
             }
         }

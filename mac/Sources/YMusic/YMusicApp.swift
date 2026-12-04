@@ -24,18 +24,39 @@ struct YMusicApp: App {
         .windowToolbarStyle(.unified)
         .windowResizability(.contentSize)
         .commands {
-            CommandMenu("View Style") {
-                Button("Small Player (Classic)") { UIStyle.set(.classic) }.keyboardShortcut("1", modifiers: [.command, .option])
-                Button("Studio") { UIStyle.set(.studio) }.keyboardShortcut("2", modifiers: [.command, .option])
+            CommandMenu(L("Settings")) {
+                SettingsLink { Text(L("Settings…")) }
+                Divider()
+                Menu(L("Language")) {
+                    ForEach(Lang.all, id: \.code) { l in
+                        Button { lang.code = l.code } label: {
+                            if lang.code == l.code { Label(l.name, systemImage: "checkmark") } else { Text(l.name) }
+                        }
+                    }
+                }
+                Menu(L("Colour")) {
+                    ForEach(Array(ThemeStore.shades.enumerated()), id: \.offset) { i, shade in
+                        Button { theme.index = i } label: {
+                            if theme.index == i { Label(shade.name, systemImage: "checkmark") } else { Text(shade.name) }
+                        }
+                    }
+                }
+                Divider()
+                Button(L("Export Library…")) { Backup.export(library) }
+                Button(L("Import Library…")) { Backup.importFile(library) }
             }
-            CommandMenu("Playback") {
-                Button("Play / Pause") { player.togglePlay() }.keyboardShortcut(.space, modifiers: [])
-                Button("Next Song") { player.next() }.keyboardShortcut(.rightArrow, modifiers: .command)
-                Button("Previous Song") { player.previous() }.keyboardShortcut(.leftArrow, modifiers: .command)
-                Button("Volume Up") { player.volume = min(player.volume + 10, 100) }.keyboardShortcut(.upArrow, modifiers: .command)
-                Button("Volume Down") { player.volume = max(player.volume - 10, 0) }.keyboardShortcut(.downArrow, modifiers: .command)
-                Button("Shuffle") { player.shuffle.toggle() }.keyboardShortcut("s", modifiers: [.command, .option])
-                Button("Repeat: Off / All / One Song") { player.cycleRepeat() }.keyboardShortcut("r", modifiers: [.command, .option])
+            CommandMenu(L("View Style")) {
+                Button(L("Small Player (Classic)")) { UIStyle.set(.classic) }.keyboardShortcut("1", modifiers: [.command, .option])
+                Button(L("Studio")) { UIStyle.set(.studio) }.keyboardShortcut("2", modifiers: [.command, .option])
+            }
+            CommandMenu(L("Playback")) {
+                Button(L("Play / Pause")) { player.togglePlay() }.keyboardShortcut(.space, modifiers: [])
+                Button(L("Next Song")) { player.next() }.keyboardShortcut(.rightArrow, modifiers: .command)
+                Button(L("Previous Song")) { player.previous() }.keyboardShortcut(.leftArrow, modifiers: .command)
+                Button(L("Volume Up")) { player.volume = min(player.volume + 10, 100) }.keyboardShortcut(.upArrow, modifiers: .command)
+                Button(L("Volume Down")) { player.volume = max(player.volume - 10, 0) }.keyboardShortcut(.downArrow, modifiers: .command)
+                Button(L("Shuffle")) { player.shuffle.toggle() }.keyboardShortcut("s", modifiers: [.command, .option])
+                Button(L("Repeat")) { player.cycleRepeat() }.keyboardShortcut("r", modifiers: [.command, .option])
             }
             CommandGroup(replacing: .importExport) {
                 Button(L("Export Library…")) { Backup.export(library) }

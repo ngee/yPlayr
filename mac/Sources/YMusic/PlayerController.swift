@@ -27,7 +27,7 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
         didSet { UserDefaults.standard.set(repeatOne, forKey: "repeatOne") }
     }
     enum RepeatMode { case off, all, one
-        var label: String { switch self { case .off: return "Off"; case .all: return "All songs"; case .one: return "This song" } }
+        var label: String { switch self { case .off: return L("Off"); case .all: return L("All songs"); case .one: return L("This song") } }
     }
     var repeatMode: RepeatMode { repeatOne ? .one : (repeatAll ? .all : .off) }
     /// Off -> repeat all -> repeat one song -> off.

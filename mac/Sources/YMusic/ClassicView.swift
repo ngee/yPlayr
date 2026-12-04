@@ -83,8 +83,10 @@ struct ClassicView: View {
         .padding(12)
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 8) {
+                SettingsLink { Image(systemName: "gearshape").font(.body) }
+                    .help(L("Settings") + " (⌘,)").accessibilityLabel(L("Settings"))
                 Button { UIStyle.set(.studio) } label: { Image(systemName: "sidebar.left").font(.body) }
-                    .help("Switch to Studio (⌥⌘2)").accessibilityLabel("Switch to Studio window")
+                    .help(L("Switch to Studio (⌥⌘2)")).accessibilityLabel(L("Switch to Studio window"))
                 if mode == .mini {
                     Button { mode = .full } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right").font(.body)
@@ -112,7 +114,7 @@ struct ClassicView: View {
                     Button { player.stop() } label: { Image(systemName: "stop.fill") }.help(L("Stop"))
                     Button { player.next() } label: { Image(systemName: "forward.fill") }
                     Button { UIStyle.set(.studio) } label: { Image(systemName: "sidebar.left") }
-                        .foregroundStyle(.secondary).help("Switch to Studio (⌥⌘2)").accessibilityLabel("Switch to Studio window")
+                        .foregroundStyle(.secondary).help(L("Switch to Studio (⌥⌘2)")).accessibilityLabel(L("Switch to Studio window"))
                     Button { mode = .full } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
                         .foregroundStyle(.secondary).help(L("Expand"))
                 }
@@ -136,8 +138,8 @@ struct ClassicView: View {
                 Image(systemName: player.repeatOne ? "repeat.1" : "repeat")
                     .foregroundStyle(player.repeatMode == .off ? Color.secondary : theme.color)
             }
-            .help("Repeat: " + player.repeatMode.label)
-            .accessibilityLabel("Repeat").accessibilityValue(player.repeatMode.label)
+            .help(L("Repeat") + ": " + player.repeatMode.label)
+            .accessibilityLabel(L("Repeat")).accessibilityValue(player.repeatMode.label)
             Spacer()
             Image(systemName: "speaker.fill").font(.caption).foregroundStyle(.secondary)
             Slider(value: $player.volume, in: 0...100).frame(width: 50).controlSize(.mini)
@@ -357,7 +359,7 @@ struct ClassicView: View {
 
     @ViewBuilder private func trackMenu(_ t: Track) -> some View {
         Button(L("Add to queue")) { player.enqueue(t); show(L("Added to queue")) }
-        Button(library.isFavorite(t) ? "Remove from favorites" : "Add to favorites") {
+        Button(library.isFavorite(t) ? L("Remove from favorites") : L("Add to favorites")) {
             if !library.toggleFavorite(t) { show(L("Already in Favorites")); return }
             show(L(library.isFavorite(t) ? "Added to Favorites" : "Removed from Favorites"))
         }
