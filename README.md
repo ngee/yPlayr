@@ -14,8 +14,13 @@ and the original **Small player**.
   macOS 15 or newer), so the lyrics are not sent to any translation service. The first use of a language may ask macOS
   to download its language pack.
 
-<!-- Screenshot: drag and drop an image here in GitHub's editor to replace this line -->
-<img width="300" height="380" alt="image" src="https://github.com/user-attachments/assets/a8ee1699-b89e-4b06-a34b-a5e470e50170" />
+**macOS: Studio view** (library, queue, synced lyrics with the English translator on):
+
+<img src="mac/screenshots/studio.png" alt="yPlayr Studio on macOS: sidebar with library and lists, Home with artwork rows, lyrics panel with English translation" width="760" />
+
+**Windows:**
+
+<img width="300" height="380" alt="yPlayr on Windows" src="https://github.com/user-attachments/assets/a8ee1699-b89e-4b06-a34b-a5e470e50170" />
 
 
 ## The idea
