@@ -5,6 +5,15 @@ YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink an
 The Mac app has two views you can switch between: **Studio** (a full window with sidebar, search, lists, queue and lyrics)
 and the original **Small player**.
 
+## Lyrics and lyrics translator
+
+- **Lyrics:** time-synced lyrics follow the song; click any line to jump there. A sync control (±0.5 s) fixes songs
+  with a long intro.
+- **Lyrics translator:** for songs that are not in English, a **Translate to English** switch shows an English line
+  under every lyric line. English songs don't show the switch. The translation runs on your Mac (Apple's Translation,
+  macOS 15 or newer), so the lyrics are not sent to any translation service. The first use of a language may ask macOS
+  to download its language pack.
+
 <!-- Screenshot: drag and drop an image here in GitHub's editor to replace this line -->
 <img width="300" height="380" alt="image" src="https://github.com/user-attachments/assets/a8ee1699-b89e-4b06-a34b-a5e470e50170" />
 
