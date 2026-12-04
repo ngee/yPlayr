@@ -17,7 +17,7 @@ struct YMusicApp: App {
                 .environmentObject(theme)
                 .environmentObject(lang)
                 .tint(theme.color)
-                .preferredColorScheme(.light)
+                .preferredColorScheme(theme.scheme)
                 .onAppear { wire() }
         }
         .defaultSize(width: 1100, height: 720)
@@ -68,13 +68,13 @@ struct YMusicApp: App {
                 .environmentObject(player)
                 .environmentObject(theme)
                 .environmentObject(lang)
-                .preferredColorScheme(.light)
+                .preferredColorScheme(theme.scheme)
         } label: {
             Image(systemName: player.isPlaying ? "waveform" : "music.note")
         }
         .menuBarExtraStyle(.window)
         Settings {
-            SettingsView().environmentObject(keys).environmentObject(library).environmentObject(theme).environmentObject(lang).tint(theme.color).preferredColorScheme(.light)
+            SettingsView().environmentObject(keys).environmentObject(library).environmentObject(theme).environmentObject(lang).tint(theme.color).preferredColorScheme(theme.scheme)
         }
     }
 

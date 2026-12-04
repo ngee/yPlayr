@@ -163,7 +163,7 @@ struct ClassicView: View {
                     .textFieldStyle(.plain).onSubmit(runSearch).focused($searchFocused)
                 if searching { ProgressView().controlSize(.small) }
             }
-            .padding(8).background(.white).clipShape(RoundedRectangle(cornerRadius: 8))
+            .padding(8).background(Color(nsColor: .textBackgroundColor)).clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.black.opacity(0.12)))
 
             if searchFocused && !suggestions.isEmpty {
@@ -177,7 +177,7 @@ struct ClassicView: View {
                     Button(L("Clear search history")) { library.clearSearches() }
                         .buttonStyle(.plain).font(.caption).foregroundStyle(.secondary).padding(.top, 4)
                 }
-                .padding(8).background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 8))
+                .padding(8).background(Color(nsColor: .textBackgroundColor).opacity(0.95), in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.black.opacity(0.1)))
             }
 

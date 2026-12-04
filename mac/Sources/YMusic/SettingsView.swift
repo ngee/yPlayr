@@ -1,49 +1,91 @@
 import SwiftUI
 
+/// Settings window: one tab per topic, native grouped forms, works in light and dark.
 struct SettingsView: View {
     @EnvironmentObject var keys: KeyStore
     @EnvironmentObject var lang: LanguageStore
     @EnvironmentObject var library: LibraryStore
+    @EnvironmentObject var theme: ThemeStore
     @State private var text = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(L("YouTube Data API key")).font(.headline)
-            SecureField("AIzaSy…", text: $text).textFieldStyle(.roundedBorder)
-            HStack {
-                Button(L("Save")) { keys.save(text); text = "" }.disabled(text.isEmpty)
-                Button(L("Remove key"), role: .destructive) { keys.save("") }
-                Spacer()
-                Text(keys.saveError ?? (keys.apiKey.isEmpty ? "No key stored" : "Key stored in Keychain"))
-                    .font(.caption).foregroundStyle(keys.saveError == nil ? Color.secondary : Color.red)
+        TabView {
+            general.tabItem { Label(L("General"), systemImage: "gearshape") }
+            apiKey.tabItem { Label(L("API Key"), systemImage: "key") }
+            backup.tabItem { Label(L("Backup"), systemImage: "externaldrive") }
+            shortcuts.tabItem { Label(L("Global shortcuts"), systemImage: "command") }
+        }
+        .frame(width: 520, height: 440)
+    }
+
+    private var general: some View {
+        Form {
+            Section(L("Mode")) {
+                ModePicker()
+            }
+            Section(L("Colour")) {
+                AppearanceView(showMode: false)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Section(L("Language")) {
+                LanguageMenu().menuStyle(.button).fixedSize()
             }
         }
-        .padding(20)
-        .frame(width: 420, alignment: .leading)
-        .safeAreaInset(edge: .top) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(L("Backup")).font(.headline)
+        .formStyle(.grouped)
+    }
+
+    private var apiKey: some View {
+        Form {
+            Section(L("YouTube Data API key")) {
+                SecureField("AIzaSy…", text: $text)
+                HStack {
+                    Button(L("Save")) { keys.save(text); text = "" }.disabled(text.isEmpty)
+                        .keyboardShortcut(.defaultAction)
+                    Button(L("Remove key"), role: .destructive) { keys.save("") }.disabled(keys.apiKey.isEmpty)
+                    Spacer()
+                    Label(keys.saveError ?? (keys.apiKey.isEmpty ? L("No key stored") : L("Key stored in Keychain")),
+                          systemImage: keys.saveError != nil ? "exclamationmark.triangle.fill" : (keys.apiKey.isEmpty ? "circle" : "checkmark.circle.fill"))
+                        .font(.caption)
+                        .foregroundStyle(keys.saveError != nil ? Color.red : (keys.apiKey.isEmpty ? Color.secondary : Color.green))
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var backup: some View {
+        Form {
+            Section(L("Backup")) {
                 Text(L("Save your favorites, lists and history to a file, or restore them from one."))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.callout).foregroundStyle(.secondary)
                 HStack {
                     Button(L("Export…")) { Backup.export(library) }
                     Button(L("Import…")) { Backup.importFile(library) }
                 }
-                Divider()
-                Text(L("Language")).font(.headline)
-                LanguageMenu().menuStyle(.button).fixedSize()
-                Divider()
-                Text(L("Global shortcuts")).font(.headline)
-                Text(L("⌃⌥⌘P  play / pause     ⌃⌥⌘→  next     ⌃⌥⌘←  previous\n⌃⌥⌘↑  volume up     ⌃⌥⌘↓  volume down"))
-                    .font(.caption).foregroundStyle(.secondary)
-                Divider()
             }
-            .padding(.horizontal, 20).padding(.top, 16).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .overlay(alignment: .bottom) { EmptyView() }
-        .safeAreaInset(edge: .bottom) {
-            Divider()
-            AppearanceView().frame(maxWidth: .infinity, alignment: .leading)
+        .formStyle(.grouped)
+    }
+
+    private var shortcuts: some View {
+        Form {
+            Section(L("Global shortcuts")) {
+                Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 8) {
+                    row("⌃⌥⌘P", L("Play / Pause"))
+                    row("⌃⌥⌘→", L("Next Song"))
+                    row("⌃⌥⌘←", L("Previous Song"))
+                    row("⌃⌥⌘↑", L("Volume Up"))
+                    row("⌃⌥⌘↓", L("Volume Down"))
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func row(_ keys: String, _ what: String) -> some View {
+        GridRow {
+            Text(keys).font(.system(.body, design: .monospaced))
+            Text(what).foregroundStyle(.secondary)
         }
     }
 }

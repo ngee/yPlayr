@@ -185,3 +185,6 @@
 "Song position" = "Pozicioni në këngë";
 "%@ of %@" = "%@ nga %@";
 "Now playing: %@, %@" = "Po luhet: %@, %@";
+"General" = "Të përgjithshme";
+"API Key" = "Çelësi API";
+"System" = "Sistemi";

@@ -208,5 +208,8 @@ module.exports = {
     ["Song position", "Position dans le titre", "Position im Song", "Posizione nel brano", "Pozicioni në këngë", "Şarkıdaki konum"],
     ["%@ of %@", "%@ sur %@", "%@ von %@", "%@ di %@", "%@ nga %@", "%@ / %@"],
     ["Now playing: %@, %@", "En cours de lecture : %@, %@", "Wiedergabe: %@, %@", "In riproduzione: %@, %@", "Po luhet: %@, %@", "Şimdi çalıyor: %@, %@"],
+    ["General", "Général", "Allgemein", "Generale", "Të përgjithshme", "Genel"],
+    ["API Key", "Clé API", "API-Schlüssel", "Chiave API", "Çelësi API", "API anahtarı"],
+    ["System", "Système", "System", "Sistema", "Sistemi", "Sistem"],
   ],
 };

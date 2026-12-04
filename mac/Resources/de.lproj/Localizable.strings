@@ -185,3 +185,6 @@
 "Song position" = "Position im Song";
 "%@ of %@" = "%@ von %@";
 "Now playing: %@, %@" = "Wiedergabe: %@, %@";
+"General" = "Allgemein";
+"API Key" = "API-Schlüssel";
+"System" = "System";

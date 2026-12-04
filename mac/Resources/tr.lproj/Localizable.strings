@@ -185,3 +185,6 @@
 "Song position" = "Şarkıdaki konum";
 "%@ of %@" = "%@ / %@";
 "Now playing: %@, %@" = "Şimdi çalıyor: %@, %@";
+"General" = "Genel";
+"API Key" = "API anahtarı";
+"System" = "Sistem";

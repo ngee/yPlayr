@@ -185,3 +185,6 @@
 "Song position" = "Song position";
 "%@ of %@" = "%@ of %@";
 "Now playing: %@, %@" = "Now playing: %@, %@";
+"General" = "General";
+"API Key" = "API Key";
+"System" = "System";

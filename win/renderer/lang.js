@@ -187,7 +187,10 @@ window.I18N = {
   "current song, paused": "titre actuel, en pause",
   "Song position": "Position dans le titre",
   "%@ of %@": "%@ sur %@",
-  "Now playing: %@, %@": "En cours de lecture : %@, %@"
+  "Now playing: %@, %@": "En cours de lecture : %@, %@",
+  "General": "Général",
+  "API Key": "Clé API",
+  "System": "Système"
  },
  "de": {
   "Nothing playing": "Keine Wiedergabe",
@@ -375,7 +378,10 @@ window.I18N = {
   "current song, paused": "aktueller Song, pausiert",
   "Song position": "Position im Song",
   "%@ of %@": "%@ von %@",
-  "Now playing: %@, %@": "Wiedergabe: %@, %@"
+  "Now playing: %@, %@": "Wiedergabe: %@, %@",
+  "General": "Allgemein",
+  "API Key": "API-Schlüssel",
+  "System": "System"
  },
  "it": {
   "Nothing playing": "Nessuna riproduzione",
@@ -563,7 +569,10 @@ window.I18N = {
   "current song, paused": "brano attuale, in pausa",
   "Song position": "Posizione nel brano",
   "%@ of %@": "%@ di %@",
-  "Now playing: %@, %@": "In riproduzione: %@, %@"
+  "Now playing: %@, %@": "In riproduzione: %@, %@",
+  "General": "Generale",
+  "API Key": "Chiave API",
+  "System": "Sistema"
  },
  "sq": {
   "Nothing playing": "Nuk po luhet asgjë",
@@ -751,7 +760,10 @@ window.I18N = {
   "current song, paused": "kënga aktuale, e pauzuar",
   "Song position": "Pozicioni në këngë",
   "%@ of %@": "%@ nga %@",
-  "Now playing: %@, %@": "Po luhet: %@, %@"
+  "Now playing: %@, %@": "Po luhet: %@, %@",
+  "General": "Të përgjithshme",
+  "API Key": "Çelësi API",
+  "System": "Sistemi"
  },
  "tr": {
   "Nothing playing": "Hiçbir şey çalmıyor",
@@ -939,7 +951,10 @@ window.I18N = {
   "current song, paused": "geçerli şarkı, duraklatıldı",
   "Song position": "Şarkıdaki konum",
   "%@ of %@": "%@ / %@",
-  "Now playing: %@, %@": "Şimdi çalıyor: %@, %@"
+  "Now playing: %@, %@": "Şimdi çalıyor: %@, %@",
+  "General": "Genel",
+  "API Key": "API anahtarı",
+  "System": "Sistem"
  },
  "es": {
   "Nothing playing": "Nada en reproducción",
@@ -1127,7 +1142,10 @@ window.I18N = {
   "current song, paused": "canción actual, en pausa",
   "Song position": "Posición en la canción",
   "%@ of %@": "%@ de %@",
-  "Now playing: %@, %@": "Reproduciendo: %@, %@"
+  "Now playing: %@, %@": "Reproduciendo: %@, %@",
+  "General": "General",
+  "API Key": "Clave API",
+  "System": "Sistema"
  },
  "pt": {
   "Nothing playing": "Nada a reproduzir",
@@ -1315,6 +1333,9 @@ window.I18N = {
   "current song, paused": "música atual, em pausa",
   "Song position": "Posição na música",
   "%@ of %@": "%@ de %@",
-  "Now playing: %@, %@": "Tocando agora: %@, %@"
+  "Now playing: %@, %@": "Tocando agora: %@, %@",
+  "General": "Geral",
+  "API Key": "Chave da API",
+  "System": "Sistema"
  }
 };

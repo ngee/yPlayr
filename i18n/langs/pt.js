@@ -186,4 +186,7 @@ module.exports = { code: 'pt', name: 'Português', t: {
   "Song position": "Posição na música",
   "%@ of %@": "%@ de %@",
   "Now playing: %@, %@": "Tocando agora: %@, %@",
+  "General": "Geral",
+  "API Key": "Chave da API",
+  "System": "Sistema",
 } };
