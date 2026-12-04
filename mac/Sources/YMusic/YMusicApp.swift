@@ -20,7 +20,8 @@ struct YMusicApp: App {
                 .preferredColorScheme(.light)
                 .onAppear { wire() }
         }
-        .windowResizability(.contentSize)
+        .defaultSize(width: 1100, height: 720)
+        .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .importExport) {
                 Button(L("Export Library…")) { Backup.export(library) }
