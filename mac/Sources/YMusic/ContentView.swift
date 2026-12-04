@@ -1,13 +1,13 @@
 import SwiftUI
 import AppKit
 
-/// Apple Music–style main window: sidebar, toolbar with the now-playing pill, content area, inspector.
+/// Studio: the full main window: sidebar, toolbar with the now-playing pill, content area, inspector.
 enum Page: Hashable {
     case home, search
     case list(ListRef)
 }
 
-struct AppleStyleView: View {
+struct StudioView: View {
     @EnvironmentObject var player: PlayerController
     @EnvironmentObject var keys: KeyStore
     @EnvironmentObject var library: LibraryStore
@@ -700,28 +700,31 @@ struct ThinProgress: View {
 }
 
 
-/// Which window layout is shown: the classic small player or the Apple Music style window.
+/// Which window layout is shown: the classic small player or the Studio window.
 enum UIStyle: String {
-    case classic, apple
+    case classic, studio
     static let key = "uiStyle"
     static func set(_ s: UIStyle) { UserDefaults.standard.set(s.rawValue, forKey: key) }
 }
 
 struct ContentView: View {
-    @AppStorage(UIStyle.key) private var style: UIStyle = .apple
+    @AppStorage(UIStyle.key) private var style: UIStyle = .studio
 
     var body: some View {
         Group {
             switch style {
             case .classic: ClassicView()
-            case .apple: AppleStyleView()
+            case .studio: StudioView()
             }
+        }
+        .onAppear {   // the layout was called "apple" before it was renamed Studio
+            if UserDefaults.standard.string(forKey: UIStyle.key) == "apple" { UIStyle.set(.studio) }
         }
         .onChange(of: style) { _, s in
             // Make the window follow the layout: fixed small card, or a resizable full window.
             DispatchQueue.main.async {
                 guard let w = NSApp.windows.first(where: { $0.canBecomeMain }) else { return }
-                if s == .apple {
+                if s == .studio {
                     w.styleMask.insert(.resizable)
                     w.setContentSize(NSSize(width: 1100, height: 720))
                 } else {

@@ -26,7 +26,7 @@ struct YMusicApp: App {
         .commands {
             CommandMenu("View Style") {
                 Button("Small Player (Classic)") { UIStyle.set(.classic) }.keyboardShortcut("1", modifiers: [.command, .option])
-                Button("Apple Music Style") { UIStyle.set(.apple) }.keyboardShortcut("2", modifiers: [.command, .option])
+                Button("Studio") { UIStyle.set(.studio) }.keyboardShortcut("2", modifiers: [.command, .option])
             }
             CommandMenu("Playback") {
                 Button("Play / Pause") { player.togglePlay() }.keyboardShortcut(.space, modifiers: [])

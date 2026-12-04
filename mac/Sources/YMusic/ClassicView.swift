@@ -83,8 +83,8 @@ struct ClassicView: View {
         .padding(12)
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 8) {
-                Button { UIStyle.set(.apple) } label: { Image(systemName: "sidebar.left").font(.body) }
-                    .help("Switch to Apple style (⌥⌘2)").accessibilityLabel("Switch to Apple style window")
+                Button { UIStyle.set(.studio) } label: { Image(systemName: "sidebar.left").font(.body) }
+                    .help("Switch to Studio (⌥⌘2)").accessibilityLabel("Switch to Studio window")
                 if mode == .mini {
                     Button { mode = .full } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right").font(.body)
@@ -111,8 +111,8 @@ struct ClassicView: View {
                     Button { player.togglePlay() } label: { Image(systemName: player.isPlaying ? "pause.fill" : "play.fill") }
                     Button { player.stop() } label: { Image(systemName: "stop.fill") }.help(L("Stop"))
                     Button { player.next() } label: { Image(systemName: "forward.fill") }
-                    Button { UIStyle.set(.apple) } label: { Image(systemName: "sidebar.left") }
-                        .foregroundStyle(.secondary).help("Switch to Apple style (⌥⌘2)").accessibilityLabel("Switch to Apple style window")
+                    Button { UIStyle.set(.studio) } label: { Image(systemName: "sidebar.left") }
+                        .foregroundStyle(.secondary).help("Switch to Studio (⌥⌘2)").accessibilityLabel("Switch to Studio window")
                     Button { mode = .full } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
                         .foregroundStyle(.secondary).help(L("Expand"))
                 }
