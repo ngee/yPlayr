@@ -1,7 +1,9 @@
 # yPlayr
 
 A small personal YouTube music player: it searches with your own YouTube Data API key and plays through
-YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink and Bosch themes.
+YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink and Bosch themes, light and dark mode.
+The Mac app has two views you can switch between: **Studio** (a full window with sidebar, search, lists, queue and lyrics)
+and the original **Small player**.
 
 <!-- Screenshot: drag and drop an image here in GitHub's editor to replace this line -->
 <img width="300" height="380" alt="image" src="https://github.com/user-attachments/assets/a8ee1699-b89e-4b06-a34b-a5e470e50170" />
@@ -44,10 +46,10 @@ Nothing else leaves your computer, and nothing is sent to the author.
 
 | Platform | Folder | Built with | Start here |
 | --- | --- | --- | --- |
-| macOS 14+ | [`mac/`](mac/) | Swift / SwiftUI | `mac/README.md` (`./build.sh`) |
+| macOS 14+ | [`mac/`](mac/) | Swift / SwiftUI | `mac/README.md` (`./build.sh`); Studio + Small player views, dark mode, lyrics translation (macOS 15+) |
 | Windows 11 | [`win/`](win/) | Electron | Installer from the Releases page (no Node.js needed), or `win/README.md` (`start.bat`) |
 
-Both apps are called **yPlayr**, share one version number (`mac/VERSION`), and use the same library backup
+Both apps are called **yPlayr**, are versioned separately (`mac/VERSION` is 1.1.0; the Windows version is in `win/package.json`), and use the same library backup
 format (File -> Export Library on one, Import on the other). The API key is never in the source.
 
 ## Feedback and feature requests
