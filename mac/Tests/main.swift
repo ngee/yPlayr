@@ -102,6 +102,19 @@ func track(_ id: String, _ title: String? = nil, _ ch: String = "C") -> Track {
     check(isPlaylist("https://www.youtube.com/watch?v=abc&list=PL999", "PL999"), "video inside playlist -> playlist")
     check(YouTubeAPI.parseLink("queen bohemian rhapsody") == nil, "plain text is not a link")
 
+    print("Security: ids, pictures, backups")
+    check(Track.validID("fJ9rUzIMcZQ") && Track.validID("a_b-C9"), "normal video ids are accepted")
+    check(!Track.validID("x');alert(1);//") && !Track.validID("") && !Track.validID(String(repeating: "a", count: 65)), "script-like or oversized ids are rejected")
+    check(Track.trustedThumbnail(URL(string: "https://i.ytimg.com/vi/x/mqdefault.jpg")) != nil, "YouTube picture host accepted")
+    check(Track.trustedThumbnail(URL(string: "http://i.ytimg.com/vi/x.jpg")) == nil && Track.trustedThumbnail(URL(string: "https://evil.example/x.jpg")) == nil, "other picture hosts / plain http rejected")
+    let evil = #"{"version":2,"favorites":[{"id":"ok123456789","title":"t","channel":"c","thumbnail":"https://evil.example/p.png"},{"id":"x');boom();//","title":"bad","channel":"c"}],"playlists":[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","name":"L","tracks":[{"id":"bad id","title":"b","channel":"c"}]}]}"#
+    let sec = LibraryStore(fileURL: tmp.appendingPathComponent("evil.json"))
+    _ = try sec.importData(Data(evil.utf8))
+    check(sec.favorites.map(\.id) == ["ok123456789"], "import drops songs with unsafe ids")
+    check(sec.favorites.first?.thumbnail == nil, "import drops untrusted picture addresses")
+    check(sec.playlists.first?.tracks.isEmpty == true, "unsafe ids are dropped inside lists too")
+    check((try? sec.importData(Data(count: 26_000_000))) == nil, "oversized backup file is refused")
+
     print("Song lengths")
     check(YouTubeAPI.parseDuration("PT3M45S") == 225, "3:45")
     check(YouTubeAPI.parseDuration("PT1H2M30S") == 3750, "1:02:30")

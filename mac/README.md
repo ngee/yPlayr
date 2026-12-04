@@ -28,6 +28,12 @@ or this repository):
 The key is stored only on your machine (macOS Keychain / Windows DPAPI). The free daily quota is plenty for
 personal use: roughly 100 searches a day.
 
+## Protecting your API key
+
+In the Google Cloud console, open your key → *API restrictions* → **Restrict key** → select only **YouTube Data API v3**.
+Then a leaked key can do nothing else. The app sends the key in a request header over HTTPS and keeps it in the macOS
+Keychain (this Mac only, never in backups).
+
 ## Your privacy
 
 yPlayr lives entirely on your own computer. There is no account, no sign-in, no cloud service of ours, and no

@@ -93,6 +93,8 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
         webView = WKWebView(frame: .zero, configuration: cfg)
         super.init()
         cfg.userContentController.add(self, name: "yt")
+        webView.navigationDelegate = self
+        webView.uiDelegate = self
         webView.setValue(false, forKey: "drawsBackground")
         let scale = Self.videoHeight / 200
         let base = "https://localhost"   // neutral origin; youtube.com as origin makes embeds fail (error 152)
@@ -207,7 +209,7 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
         defer { restoring = false }
         guard let data = try? Data(contentsOf: Self.saveURL),
               let s = try? JSONDecoder().decode(Saved.self, from: data) else { return }
-        queue = s.queue
+        queue = s.queue.filter(\.hasValidID)
         index = (s.index.map { s.queue.indices.contains($0) } ?? false) ? s.index : nil
         shuffle = s.shuffle; repeatAll = s.repeatAll; volume = s.volume
         if index != nil { position = s.position; duration = s.duration; resumeAt = s.position > 1 ? s.position : nil }
@@ -295,7 +297,7 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
     }
 
     private func loadCurrent() {
-        guard let t = current else { return }
+        guard let t = current, t.hasValidID else { return }
         message = nil
         endedFor = nil
         position = 0; duration = 0
@@ -403,4 +405,20 @@ struct PlayerWebView: NSViewRepresentable {
     let controller: PlayerController
     func makeNSView(context: Context) -> WKWebView { controller.webView }
     func updateNSView(_ v: WKWebView, context: Context) {}
+}
+
+// MARK: Lock the player's web view to YouTube's player
+
+extension PlayerController: WKNavigationDelegate, WKUIDelegate {
+    /// The page may only load its own player; the picture area can never navigate the window anywhere else.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+        if navigationAction.targetFrame?.isMainFrame == false { decisionHandler(.allow); return }   // YouTube's own iframe
+        let url = navigationAction.request.url
+        decisionHandler(url?.host == "localhost" || url?.scheme == "about" ? .allow : .cancel)
+    }
+
+    /// No pop-up windows.
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? { nil }
 }
