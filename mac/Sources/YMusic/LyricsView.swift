@@ -13,7 +13,7 @@ struct LyricsView: View {
     let player: PlayerController
     @ObservedObject var clock: PlaybackClock
     let track: Track?
-    var large = false                 // Apple Music style: big text, current line bright, others faded and blurred
+    var large = false                 // large style: big text, current line bright, others faded and blurred
     @EnvironmentObject var theme: ThemeStore
     @EnvironmentObject var lang: LanguageStore
 
