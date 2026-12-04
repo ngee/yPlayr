@@ -22,7 +22,12 @@ struct YMusicApp: App {
         }
         .defaultSize(width: 1100, height: 720)
         .windowToolbarStyle(.unified)
+        .windowResizability(.contentSize)
         .commands {
+            CommandMenu("View Style") {
+                Button("Small Player (Classic)") { UIStyle.set(.classic) }.keyboardShortcut("1", modifiers: [.command, .option])
+                Button("Apple Music Style") { UIStyle.set(.apple) }.keyboardShortcut("2", modifiers: [.command, .option])
+            }
             CommandMenu("Playback") {
                 Button("Play / Pause") { player.togglePlay() }.keyboardShortcut(.space, modifiers: [])
                 Button("Next Song") { player.next() }.keyboardShortcut(.rightArrow, modifiers: .command)
@@ -30,7 +35,7 @@ struct YMusicApp: App {
                 Button("Volume Up") { player.volume = min(player.volume + 10, 100) }.keyboardShortcut(.upArrow, modifiers: .command)
                 Button("Volume Down") { player.volume = max(player.volume - 10, 0) }.keyboardShortcut(.downArrow, modifiers: .command)
                 Button("Shuffle") { player.shuffle.toggle() }.keyboardShortcut("s", modifiers: [.command, .option])
-                Button("Repeat") { player.repeatAll.toggle() }.keyboardShortcut("r", modifiers: [.command, .option])
+                Button("Repeat: Off / All / One Song") { player.cycleRepeat() }.keyboardShortcut("r", modifiers: [.command, .option])
             }
             CommandGroup(replacing: .importExport) {
                 Button(L("Export Library…")) { Backup.export(library) }

@@ -22,6 +22,22 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
     var duration: Double { get { clock.duration } set { clock.duration = newValue } }
     @Published var shuffle = false { didSet { save() } }
     @Published var repeatAll = false { didSet { save() } }
+    /// Repeat one song: the current song starts again when it ends (Next still moves on).
+    @Published var repeatOne: Bool = UserDefaults.standard.bool(forKey: "repeatOne") {
+        didSet { UserDefaults.standard.set(repeatOne, forKey: "repeatOne") }
+    }
+    enum RepeatMode { case off, all, one
+        var label: String { switch self { case .off: return "Off"; case .all: return "All songs"; case .one: return "This song" } }
+    }
+    var repeatMode: RepeatMode { repeatOne ? .one : (repeatAll ? .all : .off) }
+    /// Off -> repeat all -> repeat one song -> off.
+    func cycleRepeat() {
+        switch repeatMode {
+        case .off: repeatAll = true; repeatOne = false
+        case .all: repeatAll = false; repeatOne = true
+        case .one: repeatAll = false; repeatOne = false
+        }
+    }
     @Published var message: String?
     @Published var volume: Double = 80 {
         didSet { run("if(player)player.setVolume(\(Int(volume)))"); save() }
@@ -327,6 +343,7 @@ final class PlayerController: NSObject, ObservableObject, WKScriptMessageHandler
             case 0:
                 isPlaying = false
                 if sleepAfterSongArmed { sleepAfterSongArmed = false }       // sleep timer: stop after this song
+                else if repeatOne, current != nil { endedFor = nil; loadCurrent() }      // repeat one: play it again
                 else if endedFor != current?.id { endedFor = current?.id; next() }
             default: break
             }

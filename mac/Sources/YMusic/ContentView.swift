@@ -3,11 +3,11 @@ import AppKit
 
 /// Apple Music–style main window: sidebar, toolbar with the now-playing pill, content area, inspector.
 enum Page: Hashable {
-    case home, search, nowPlaying
+    case home, search
     case list(ListRef)
 }
 
-struct ContentView: View {
+struct AppleStyleView: View {
     @EnvironmentObject var player: PlayerController
     @EnvironmentObject var keys: KeyStore
     @EnvironmentObject var library: LibraryStore
@@ -60,18 +60,20 @@ struct ContentView: View {
                     .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
                 Button { player.next() } label: { Image(systemName: "forward.fill") }
                     .accessibilityLabel("Next song")
-                Button { player.repeatAll.toggle() } label: { Image(systemName: "repeat").foregroundStyle(player.repeatAll ? theme.color : .primary) }
-                    .accessibilityLabel("Repeat all").accessibilityValue(player.repeatAll ? "On" : "Off")
+                Button { player.cycleRepeat() } label: {
+                    Image(systemName: player.repeatOne ? "repeat.1" : "repeat").foregroundStyle(player.repeatMode == .off ? Color.primary : theme.color)
+                }
+                .help("Repeat: " + player.repeatMode.label)
+                .accessibilityLabel("Repeat").accessibilityValue(player.repeatMode.label)
             }
             ToolbarItem(placement: .principal) {
                 NowPlayingPill(player: player, clock: player.clock)
-                    .onTapGesture { page = .nowPlaying }
-                    .frame(minWidth: 240, idealWidth: 420, maxWidth: 560)
+                    .frame(minWidth: 180, idealWidth: 340, maxWidth: 520)
             }
             ToolbarItemGroup(placement: .primaryAction) {
                 HStack(spacing: 4) {
                     Image(systemName: "speaker.fill").font(.caption).foregroundStyle(.secondary)
-                    Slider(value: $player.volume, in: 0...100).frame(width: 70).controlSize(.small)
+                    Slider(value: $player.volume, in: 0...100).frame(width: 60).controlSize(.small)
                         .accessibilityLabel("Volume").accessibilityValue("\(Int(player.volume)) percent")
                     Image(systemName: "speaker.wave.3.fill").font(.caption).foregroundStyle(.secondary)
                 }
@@ -83,7 +85,7 @@ struct ContentView: View {
                     if player.sleepActive { Divider(); Button(L("Cancel timer")) { player.cancelSleep(); show(L("Timer cancelled")) } }
                 } label: { Image(systemName: player.sleepActive ? "moon.zzz.fill" : "moon.zzz") }
                     .help(L("Sleep")).accessibilityLabel("Sleep timer").accessibilityValue(player.sleepActive ? "Active" : "Off")
-                Button { page = .nowPlaying } label: { Image(systemName: "quote.bubble") }
+                Button { if showInspector && inspectorTab == 1 { showInspector = false } else { inspectorTab = 1; showInspector = true } } label: { Image(systemName: "quote.bubble") }
                     .help(L("Lyrics")).keyboardShortcut("l", modifiers: [.command, .option])
                     .accessibilityLabel("Lyrics")
                 Button { if showInspector && inspectorTab == 0 { showInspector = false } else { inspectorTab = 0; showInspector = true } } label: { Image(systemName: "list.bullet") }
@@ -96,6 +98,7 @@ struct ContentView: View {
             inspector.inspectorColumnWidth(min: 260, ideal: 320, max: 420)
         }
         .frame(minWidth: 1000, minHeight: 560)
+        .onAppear { player.setVideoHeight(PlayerController.videoHeight) }
         .onAppear { player.onNotice = { show($0) } }
         .sheet(isPresented: $askLanguage) { LanguagePickerView() }
         .background(WindowAccessor { $0.level = pinned ? .floating : .normal })
@@ -150,7 +153,6 @@ struct ContentView: View {
                 Section {
                     Label(L("Home"), systemImage: "house").tag(Page.home)
                     Label(L("Search"), systemImage: "magnifyingglass").tag(Page.search)
-                    Label("Now Playing", systemImage: "play.circle").tag(Page.nowPlaying)
                 }
                 Section(L("Library")) {
                     Label(L("Recently played"), systemImage: "clock").tag(Page.list(.recent))
@@ -186,6 +188,10 @@ struct ContentView: View {
                         .controlSize(.small).help(L("Colour")).accessibilityLabel("Colour and theme")
                         .popover(isPresented: $showAppearance) { AppearanceView() }
                     LanguageMenu().menuStyle(.button).controlSize(.small).fixedSize().labelStyle(.iconOnly)
+                    Button { if showInspector && inspectorTab == 1 { showInspector = false } else { inspectorTab = 1; showInspector = true } } label: { Image(systemName: "quote.bubble") }
+                        .controlSize(.small).help(L("Lyrics")).accessibilityLabel("Lyrics")
+                    Button { UIStyle.set(.classic) } label: { Image(systemName: "rectangle.compress.vertical") }
+                        .controlSize(.small).help("Switch to the small player (⌥⌘1)").accessibilityLabel("Switch to small player view")
                 }
             }
             .padding(10)
@@ -199,7 +205,6 @@ struct ContentView: View {
             switch page {
             case .home: homePage
             case .search: searchPage.onAppear { searchFocused = true }
-            case .nowPlaying: nowPlayingPage
             case .list(let ref): listPage(ref)
             }
         }
@@ -215,8 +220,12 @@ struct ContentView: View {
                 shelf(L("Recently played"), library.recent, ref: .recent)
                 shelf(L("Forgotten favorites"), library.forgotten(), ref: .forgotten)
                 shelf(L("Favorites"), library.favorites, ref: .favorites)
-                ForEach(library.playlists) { pl in
-                    shelf(pl.name, pl.tracks, ref: .playlist(pl.id))
+                if library.playlists.contains(where: { !$0.tracks.isEmpty }) {
+                    Divider()
+                    Text("My lists").font(.largeTitle.bold())
+                    ForEach(library.playlists) { pl in
+                        shelf(pl.name, pl.tracks, ref: .playlist(pl.id))
+                    }
                 }
             }
             .padding(24)
@@ -261,31 +270,6 @@ struct ContentView: View {
         .accessibilityHint("Plays this song")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, play)
-    }
-
-    /// Full Now Playing screen: big artwork on the left, big synced lyrics on the right.
-    private var nowPlayingPage: some View {
-        ZStack {
-            if let url = player.current?.thumbnail {
-                AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { Color.clear }
-                    .blur(radius: 60).opacity(0.35).clipped().accessibilityHidden(true)
-            }
-            if let t = player.current {
-                HStack(alignment: .center, spacing: 40) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Artwork(url: t.thumbnail, size: 300, radius: 12)
-                        Text(t.title).font(.title2.bold()).lineLimit(2)
-                        Text(t.channel).font(.title3).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                    .frame(width: 300)
-                    LyricsView(player: player, clock: player.clock, track: t, large: true)
-                }
-                .padding(32)
-            } else {
-                emptyState(icon: "play.circle", text: L("Nothing playing"))
-            }
-        }
-        .clipped()
     }
 
     private var searchPage: some View {
@@ -372,10 +356,15 @@ struct ContentView: View {
 
     private var inspector: some View {
         VStack(spacing: 8) {
-            Picker("", selection: $inspectorTab) {
-                Text(L("Queue (%lld)", player.queue.count)).tag(0)
-                Text(L("Lyrics")).tag(1)
-            }.pickerStyle(.segmented).labelsHidden().padding([.horizontal, .top], 12)
+            HStack(spacing: 8) {
+                Picker("", selection: $inspectorTab) {
+                    Text(L("Queue (%lld)", player.queue.count)).tag(0)
+                    Text(L("Lyrics")).tag(1)
+                }.pickerStyle(.segmented).labelsHidden()
+                Button { showInspector = false } label: { Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(.secondary) }
+                    .buttonStyle(.plain).help("Close panel").accessibilityLabel("Close lyrics and queue panel")
+                    .keyboardShortcut(.escape, modifiers: [])
+            }.padding([.horizontal, .top], 12)
             if inspectorTab == 1 {
                 LyricsView(player: player, clock: player.clock, track: player.current).padding(.horizontal, 8)
             } else {
@@ -707,5 +696,38 @@ struct ThinProgress: View {
             }
         }
         .frame(height: 3)
+    }
+}
+
+
+/// Which window layout is shown: the classic small player or the Apple Music style window.
+enum UIStyle: String {
+    case classic, apple
+    static let key = "uiStyle"
+    static func set(_ s: UIStyle) { UserDefaults.standard.set(s.rawValue, forKey: key) }
+}
+
+struct ContentView: View {
+    @AppStorage(UIStyle.key) private var style: UIStyle = .apple
+
+    var body: some View {
+        Group {
+            switch style {
+            case .classic: ClassicView()
+            case .apple: AppleStyleView()
+            }
+        }
+        .onChange(of: style) { _, s in
+            // Make the window follow the layout: fixed small card, or a resizable full window.
+            DispatchQueue.main.async {
+                guard let w = NSApp.windows.first(where: { $0.canBecomeMain }) else { return }
+                if s == .apple {
+                    w.styleMask.insert(.resizable)
+                    w.setContentSize(NSSize(width: 1100, height: 720))
+                } else {
+                    w.styleMask.remove(.resizable)
+                }
+            }
+        }
     }
 }
