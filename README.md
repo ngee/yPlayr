@@ -1,7 +1,7 @@
 # yPlayr
 
 A small personal YouTube music player: it searches with your own YouTube Data API key and plays through
-YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink and Bosch themes, light and dark mode.
+YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink themes, light and dark mode.
 The Mac app has two views you can switch between: **Studio** (a full window with sidebar, search, lists, queue and lyrics)
 and the original **Small player**.
 
