@@ -189,8 +189,11 @@ enum YouTubeAPI {
     private static func get<T: Decodable>(_ path: String, key: String, _ params: [String: String]) async throws -> T {
         guard !key.isEmpty else { throw YouTubeAPIError.noKey }
         var c = URLComponents(string: base + path)!
-        c.queryItems = params.map { URLQueryItem(name: $0.key, value: $0.value) } + [.init(name: "key", value: key)]
-        let (data, _) = try await URLSession.shared.data(from: c.url!)
+        c.queryItems = params.map { URLQueryItem(name: $0.key, value: $0.value) }
+        // The key travels in a header, not in the address, so it never ends up in URL caches or logs.
+        var req = URLRequest(url: c.url!)
+        req.setValue(key, forHTTPHeaderField: "x-goog-api-key")
+        let (data, _) = try await URLSession.shared.data(for: req)
         if let e = try? JSONDecoder().decode(APIErr.self, from: data), let m = e.error?.message {
             throw YouTubeAPIError.http(m)
         }

@@ -7,7 +7,7 @@ extension Track: Codable {
         self.init(id: try c.decode(String.self, forKey: .id),
                   title: try c.decode(String.self, forKey: .title),
                   channel: try c.decode(String.self, forKey: .channel),
-                  thumbnail: try c.decodeIfPresent(URL.self, forKey: .thumbnail),
+                  thumbnail: Track.trustedThumbnail(try c.decodeIfPresent(URL.self, forKey: .thumbnail)),
                   duration: try c.decodeIfPresent(Int.self, forKey: .duration),
                   channelID: try c.decodeIfPresent(String.self, forKey: .channelID))
     }
@@ -65,11 +65,25 @@ final class LibraryStore: ObservableObject {
         self.fileURL = fileURL ?? Self.defaultFileURL
         if let data = try? Data(contentsOf: self.fileURL),
            let d = try? JSONDecoder().decode(Disk.self, from: data) {
+            let d = Self.sane(d)
             favorites = d.favorites; playlists = d.playlists
             recent = d.recent ?? []; searches = d.searches ?? []
             stats = Dictionary((d.stats ?? []).map { ($0.track.id, $0) }, uniquingKeysWith: { a, _ in a })
         }
         loading = false
+    }
+
+    /// Drops songs with an invalid video id and caps sizes, so a damaged or tampered file cannot do harm.
+    private static func sane(_ disk: Disk) -> Disk {
+        var d = disk
+        d.favorites = Array(d.favorites.filter(\.hasValidID).prefix(20_000))
+        d.playlists = Array(d.playlists.prefix(500)).map { p in
+            var p = p; p.name = String(p.name.prefix(200)); p.tracks = Array(p.tracks.filter(\.hasValidID).prefix(20_000)); return p
+        }
+        d.recent = d.recent.map { Array($0.filter(\.hasValidID).prefix(100)) }
+        d.searches = d.searches.map { Array($0.prefix(30).map { String($0.prefix(200)) }) }
+        d.stats = d.stats.map { Array($0.filter { $0.track.hasValidID }.prefix(2_000)) }
+        return d
     }
 
     private func save() {
@@ -92,7 +106,8 @@ final class LibraryStore: ObservableObject {
 
     /// Merges a backup into the current library (nothing is deleted). Returns a human summary.
     func importData(_ data: Data) throws -> String {
-        let d = try JSONDecoder().decode(Disk.self, from: data)
+        guard data.count <= 25_000_000 else { throw CocoaError(.fileReadTooLarge) }
+        let d = Self.sane(try JSONDecoder().decode(Disk.self, from: data))
         loading = true; defer { loading = false; save() }
         var newFavs = 0, newLists = 0, newSongs = 0
         for t in d.favorites where !favorites.contains(where: { $0.id == t.id }) { favorites.append(t); newFavs += 1 }
