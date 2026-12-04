@@ -211,5 +211,11 @@ module.exports = {
     ["General", "Général", "Allgemein", "Generale", "Të përgjithshme", "Genel"],
     ["API Key", "Clé API", "API-Schlüssel", "Chiave API", "Çelësi API", "API anahtarı"],
     ["System", "Système", "System", "Sistema", "Sistemi", "Sistem"],
+    ["Length", "Durée", "Länge", "Durata", "Kohëzgjatja", "Süre"],
+    ["Go to artist", "Aller à l'artiste", "Zum Künstler", "Vai all'artista", "Shko te artisti", "Sanatçıya git"],
+    ["Go to artist %@", "Aller à l'artiste %@", "Zu %@ wechseln", "Vai all'artista %@", "Shko te artisti %@", "%@ sanatçısına git"],
+    ["%@ subscribers", "%@ abonnés", "%@ Abonnenten", "%@ iscritti", "%@ abonentë", "%@ abone"],
+    ["Top songs", "Titres populaires", "Top-Songs", "Brani più ascoltati", "Këngët më të dëgjuara", "En çok dinlenen şarkılar"],
+    ["Show all %lld", "Tout afficher (%lld)", "Alle anzeigen (%lld)", "Mostra tutti (%lld)", "Shfaq të gjitha (%lld)", "Tümünü göster (%lld)"],
   ],
 };

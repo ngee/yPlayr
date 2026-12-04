@@ -82,12 +82,12 @@ enum YouTubeAPI {
     private static func playable(_ ids: [String], key: String) async throws -> [Track] {
         struct R: Decodable {
             struct I: Decodable {
-                struct S: Decodable { let title: String; let channelTitle: String; let thumbnails: Thumbs }
+                struct S: Decodable { let title: String; let channelTitle: String; let channelId: String?; let thumbnails: Thumbs }
                 struct St: Decodable { let embeddable: Bool?; let privacyStatus: String? }
                 struct CD: Decodable {
                     struct RR: Decodable { let allowed: [String]?; let blocked: [String]? }
                     struct CR: Decodable { let ytRating: String? }
-                    let regionRestriction: RR?; let contentRating: CR?
+                    let regionRestriction: RR?; let contentRating: CR?; let duration: String?
                 }
                 let id: String; let snippet: S; let status: St; let contentDetails: CD
             }
@@ -108,10 +108,73 @@ enum YouTubeAPI {
                     if let allowed = rr.allowed, !allowed.contains(region) { continue }
                 }
                 byID[i.id] = Track(id: i.id, title: decode(i.snippet.title), channel: decode(i.snippet.channelTitle),
-                                   thumbnail: i.snippet.thumbnails.url)
+                                   thumbnail: i.snippet.thumbnails.url, duration: parseDuration(i.contentDetails.duration),
+                                   channelID: i.snippet.channelId)
             }
         }
         return wanted.compactMap { byID[$0] }
+    }
+
+    /// ISO 8601 duration ("PT1H2M30S", "PT3M45S", "PT45S") to seconds.
+    static func parseDuration(_ s: String?) -> Int? {
+        guard let s, s.hasPrefix("PT") else { return nil }
+        var total = 0, num = 0
+        for ch in s.dropFirst(2) {
+            if let d = ch.wholeNumberValue { num = num * 10 + d; continue }
+            switch ch { case "H": total += num * 3600; case "M": total += num * 60; case "S": total += num; default: return nil }
+            num = 0
+        }
+        return total
+    }
+
+    /// Lengths of videos we only know by id (older saved songs). 1 quota unit per 50 videos.
+    static func durations(_ ids: [String], key: String) async throws -> [String: Int] {
+        struct R: Decodable { struct I: Decodable { struct CD: Decodable { let duration: String? }; let id: String; let contentDetails: CD }; let items: [I]? }
+        var out: [String: Int] = [:]
+        for chunk in stride(from: 0, to: ids.count, by: 50) {
+            let part = ids[chunk..<min(chunk + 50, ids.count)].joined(separator: ",")
+            let r: R = try await get("videos", key: key, ["part": "contentDetails", "id": part])
+            for i in r.items ?? [] { if let d = parseDuration(i.contentDetails.duration) { out[i.id] = d } }
+        }
+        return out
+    }
+
+    // MARK: Artist pages
+
+    struct ArtistInfo { let name: String; let image: URL?; let subscribers: Int? }
+
+    /// Channel of a video we only know by id (older saved songs). 1 quota unit.
+    static func channelID(ofVideo id: String, key: String) async throws -> String? {
+        struct R: Decodable { struct I: Decodable { struct S: Decodable { let channelId: String? }; let snippet: S }; let items: [I]? }
+        let r: R = try await get("videos", key: key, ["part": "snippet", "id": id])
+        return r.items?.first?.snippet.channelId
+    }
+
+    /// Name, picture and follower count of a channel. 1 quota unit.
+    static func artistInfo(_ channelID: String, key: String) async throws -> ArtistInfo? {
+        struct R: Decodable {
+            struct I: Decodable {
+                struct S: Decodable { let title: String; let thumbnails: Thumbs }
+                struct St: Decodable { let subscriberCount: String?; let hiddenSubscriberCount: Bool? }
+                let snippet: S; let statistics: St?
+            }
+            let items: [I]?
+        }
+        let r: R = try await get("channels", key: key, ["part": "snippet,statistics", "id": channelID])
+        guard let i = r.items?.first else { return nil }
+        let subs = i.statistics?.hiddenSubscriberCount == true ? nil : i.statistics?.subscriberCount.flatMap(Int.init)
+        return ArtistInfo(name: decode(i.snippet.title), image: i.snippet.thumbnails.url, subscribers: subs)
+    }
+
+    /// The most viewed playable videos of a channel (one search: 100 quota units, like a normal search).
+    static func channelTop(_ channelID: String, key: String) async throws -> (tracks: [Track], hidden: Int) {
+        struct R: Decodable { struct I: Decodable { struct ID: Decodable { let videoId: String? }; let id: ID }; let items: [I]? }
+        let r: R = try await get("search", key: key, [
+            "part": "id", "channelId": channelID, "type": "video", "order": "viewCount",
+            "videoEmbeddable": "true", "maxResults": "30"])
+        let ids = (r.items ?? []).compactMap { $0.id.videoId }
+        let tracks = try await playable(ids, key: key)
+        return (tracks, ids.count - tracks.count)
     }
 
     // MARK: Plumbing

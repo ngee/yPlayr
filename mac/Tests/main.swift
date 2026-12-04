@@ -101,6 +101,24 @@ func track(_ id: String, _ title: String? = nil, _ ch: String = "C") -> Track {
     check(isVideo("https://youtu.be/fJ9rUzIMcZQ", "fJ9rUzIMcZQ"), "short link")
     check(isPlaylist("https://www.youtube.com/watch?v=abc&list=PL999", "PL999"), "video inside playlist -> playlist")
     check(YouTubeAPI.parseLink("queen bohemian rhapsody") == nil, "plain text is not a link")
+
+    print("Song lengths")
+    check(YouTubeAPI.parseDuration("PT3M45S") == 225, "3:45")
+    check(YouTubeAPI.parseDuration("PT1H2M30S") == 3750, "1:02:30")
+    check(YouTubeAPI.parseDuration("PT45S") == 45, "45 s")
+    check(YouTubeAPI.parseDuration("P0D") == nil && YouTubeAPI.parseDuration(nil) == nil, "bad / missing length")
+    let withLen = Track(id: "len1", title: "T", channel: "C", thumbnail: nil, duration: 200)
+    let back = try JSONDecoder().decode(Track.self, from: JSONEncoder().encode(withLen))
+    check(back.duration == 200, "length survives save and load")
+    let old = try JSONDecoder().decode(Track.self, from: Data(#"{"id":"x","title":"t","channel":"c"}"#.utf8))
+    check(old.duration == nil, "old backups without a length still load")
+    let withCh = Track(id: "c1", title: "T", channel: "C", thumbnail: nil, channelID: "UC123")
+    let back2 = try JSONDecoder().decode(Track.self, from: JSONEncoder().encode(withCh))
+    check(back2.channelID == "UC123" && old.channelID == nil, "channel id survives save and load; old backups still load")
+    let mv = LibraryStore(fileURL: tmp.appendingPathComponent("move.json"))
+    _ = mv.createList("one"); _ = mv.createList("two"); _ = mv.createList("three")
+    mv.movePlaylists(from: IndexSet(integer: 0), to: 3)
+    check(mv.playlists.map { $0.name } == ["two", "three", "one"], "lists can be reordered")
 }
 
 MainActor.assumeIsolated { try! run() }

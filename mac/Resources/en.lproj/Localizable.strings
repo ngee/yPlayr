@@ -188,3 +188,9 @@
 "General" = "General";
 "API Key" = "API Key";
 "System" = "System";
+"Length" = "Length";
+"Go to artist" = "Go to artist";
+"Go to artist %@" = "Go to artist %@";
+"%@ subscribers" = "%@ subscribers";
+"Top songs" = "Top songs";
+"Show all %lld" = "Show all %lld";

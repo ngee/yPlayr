@@ -188,3 +188,9 @@
 "General" = "Genel";
 "API Key" = "API anahtarı";
 "System" = "Sistem";
+"Length" = "Süre";
+"Go to artist" = "Sanatçıya git";
+"Go to artist %@" = "%@ sanatçısına git";
+"%@ subscribers" = "%@ abone";
+"Top songs" = "En çok dinlenen şarkılar";
+"Show all %lld" = "Tümünü göster (%lld)";

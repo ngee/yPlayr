@@ -188,3 +188,9 @@
 "General" = "Të përgjithshme";
 "API Key" = "Çelësi API";
 "System" = "Sistemi";
+"Length" = "Kohëzgjatja";
+"Go to artist" = "Shko te artisti";
+"Go to artist %@" = "Shko te artisti %@";
+"%@ subscribers" = "%@ abonentë";
+"Top songs" = "Këngët më të dëgjuara";
+"Show all %lld" = "Shfaq të gjitha (%lld)";
