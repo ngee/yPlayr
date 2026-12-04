@@ -3,7 +3,7 @@
 A small personal music player for macOS. It searches YouTube and plays the result through YouTube's
 official embedded player, shown as a tiny 4 cm × 2 cm picture. It has two views you can switch between at any
 time (menu **View Style**, ⌥⌘1 / ⌥⌘2): the **Studio** window (sidebar, search, lists, queue and lyrics) and the
-**Small player** (the original compact window). Light and dark mode, pink or Bosch colours, Winamp-style touches.
+**Small player** (the original compact window). Light and dark mode, ten pink colours, Winamp-style touches.
 
 ## The idea
 
@@ -114,7 +114,7 @@ never deletes anything.
 - **VoiceOver:** buttons and rows have spoken labels; Playback menu shortcuts: Space play/pause, ⌘←/→ previous/next, ⌘↑/↓ volume,
   ⌥⌘S shuffle, ⌥⌘R repeat, ⌥⌘L lyrics, ⌥⌘Q queue, ⌘F search
 - Menu-bar mini player; media keys; global shortcuts **⌃⌥⌘P** play/pause, **⌃⌥⌘←/→** previous/next, **⌃⌥⌘↑/↓** volume
-- Themes: ten pinks and four Bosch paintings (the Bosch themes also change the Dock icon while the app runs)
+- Themes: ten pink accent colours, light or dark mode
 
 Choosing the speaker is done with the normal macOS Sound controls; the app has no speaker picker.
 
@@ -132,7 +132,6 @@ Choosing the speaker is done with the normal macOS Sound controls; the app has n
 
 ## Credits
 
-Bosch artwork: details of *The Garden of Earthly Delights* (c. 1500), public domain, via Wikimedia Commons.
 Lyrics: LRCLIB.
 
 ---
