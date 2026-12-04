@@ -33,10 +33,12 @@ final class KeyStore: ObservableObject {
         var st = SecItemUpdate(base as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         if st == errSecItemNotFound {
             var add = base; add[kSecValueData as String] = data
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly   // not copied to other devices or backups
             st = SecItemAdd(add as CFDictionary, nil)
         } else if st != errSecSuccess {
             SecItemDelete(base as CFDictionary)
             var add = base; add[kSecValueData as String] = data
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
             st = SecItemAdd(add as CFDictionary, nil)
         }
         if st != errSecSuccess { saveError = Self.message(st) }
