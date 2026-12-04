@@ -3,7 +3,7 @@ import AppKit
 
 /// Apple Music–style main window: sidebar, toolbar with the now-playing pill, content area, inspector.
 enum Page: Hashable {
-    case home, search
+    case home, search, nowPlaying
     case list(ListRef)
 }
 
@@ -27,6 +27,7 @@ struct ContentView: View {
     @State private var error: String?
     @State private var hiddenCount = 0
     @State private var keyDraft = ""
+    @FocusState private var searchFocused: Bool
 
     @State private var confirmDelete: UUID?
     @State private var prompt: Prompt?
@@ -52,19 +53,26 @@ struct ContentView: View {
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
                 Button { player.shuffle.toggle() } label: { Image(systemName: "shuffle").foregroundStyle(player.shuffle ? theme.color : .primary) }
+                    .accessibilityLabel(L("Shuffle")).accessibilityValue(player.shuffle ? "On" : "Off")
                 Button { player.previous() } label: { Image(systemName: "backward.fill") }
+                    .accessibilityLabel("Previous song")
                 Button { player.togglePlay() } label: { Image(systemName: player.isPlaying ? "pause.fill" : "play.fill") }
+                    .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
                 Button { player.next() } label: { Image(systemName: "forward.fill") }
+                    .accessibilityLabel("Next song")
                 Button { player.repeatAll.toggle() } label: { Image(systemName: "repeat").foregroundStyle(player.repeatAll ? theme.color : .primary) }
+                    .accessibilityLabel("Repeat all").accessibilityValue(player.repeatAll ? "On" : "Off")
             }
             ToolbarItem(placement: .principal) {
                 NowPlayingPill(player: player, clock: player.clock)
-                    .frame(minWidth: 320, idealWidth: 460, maxWidth: 560)
+                    .onTapGesture { page = .nowPlaying }
+                    .frame(minWidth: 240, idealWidth: 420, maxWidth: 560)
             }
             ToolbarItemGroup(placement: .primaryAction) {
                 HStack(spacing: 4) {
                     Image(systemName: "speaker.fill").font(.caption).foregroundStyle(.secondary)
                     Slider(value: $player.volume, in: 0...100).frame(width: 70).controlSize(.small)
+                        .accessibilityLabel("Volume").accessibilityValue("\(Int(player.volume)) percent")
                     Image(systemName: "speaker.wave.3.fill").font(.caption).foregroundStyle(.secondary)
                 }
                 Menu {
@@ -74,20 +82,20 @@ struct ContentView: View {
                     Button(L("After this song")) { player.sleepAfterSong(); show(L("Stops after this song")) }
                     if player.sleepActive { Divider(); Button(L("Cancel timer")) { player.cancelSleep(); show(L("Timer cancelled")) } }
                 } label: { Image(systemName: player.sleepActive ? "moon.zzz.fill" : "moon.zzz") }
-                    .help(L("Sleep"))
-                Button { showInspector.toggle() } label: { Image(systemName: "list.bullet") }
+                    .help(L("Sleep")).accessibilityLabel("Sleep timer").accessibilityValue(player.sleepActive ? "Active" : "Off")
+                Button { page = .nowPlaying } label: { Image(systemName: "quote.bubble") }
+                    .help(L("Lyrics")).keyboardShortcut("l", modifiers: [.command, .option])
+                    .accessibilityLabel("Lyrics")
+                Button { if showInspector && inspectorTab == 0 { showInspector = false } else { inspectorTab = 0; showInspector = true } } label: { Image(systemName: "list.bullet") }
+                    .keyboardShortcut("q", modifiers: [.command, .option])
                     .help(L("Queue (%lld)", player.queue.count))
+                    .accessibilityLabel("Queue and lyrics panel").accessibilityValue(showInspector ? "Shown" : "Hidden")
             }
         }
-        .searchable(text: $query, placement: .toolbar, prompt: L("Search YouTube music"))
-        .searchSuggestions {
-            ForEach(suggestions, id: \.self) { s in Label(s, systemImage: "clock.arrow.circlepath").searchCompletion(s) }
-        }
-        .onSubmit(of: .search) { runSearch() }
         .inspector(isPresented: $showInspector) {
             inspector.inspectorColumnWidth(min: 260, ideal: 320, max: 420)
         }
-        .frame(minWidth: 900, minHeight: 560)
+        .frame(minWidth: 1000, minHeight: 560)
         .onAppear { player.onNotice = { show($0) } }
         .sheet(isPresented: $askLanguage) { LanguagePickerView() }
         .background(WindowAccessor { $0.level = pinned ? .floating : .normal })
@@ -123,10 +131,26 @@ struct ContentView: View {
 
     private var sidebar: some View {
         VStack(spacing: 0) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField(L("Search YouTube music"), text: $query)
+                    .textFieldStyle(.plain).focused($searchFocused)
+                    .onSubmit { runSearch() }
+                    .accessibilityLabel("Search")
+                if searching { ProgressView().controlSize(.small) }
+                else if !query.isEmpty {
+                    Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                        .buttonStyle(.plain).accessibilityLabel("Clear search")
+                }
+            }
+            .padding(7).background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
+            .padding([.horizontal, .top], 10).padding(.bottom, 4)
+            .background(Button("") { page = .search; searchFocused = true }.keyboardShortcut("f", modifiers: .command).opacity(0).accessibilityHidden(true))
             List(selection: Binding(get: { page }, set: { if let p = $0 { page = p } })) {
                 Section {
                     Label(L("Home"), systemImage: "house").tag(Page.home)
                     Label(L("Search"), systemImage: "magnifyingglass").tag(Page.search)
+                    Label("Now Playing", systemImage: "play.circle").tag(Page.nowPlaying)
                 }
                 Section(L("Library")) {
                     Label(L("Recently played"), systemImage: "clock").tag(Page.list(.recent))
@@ -157,8 +181,9 @@ struct ContentView: View {
                     .fixedSize()
                 HStack(spacing: 10) {
                     Toggle(isOn: $pinned) { Image(systemName: "pin") }.toggleStyle(.button).controlSize(.small).help(L("Keep window on top"))
+                        .accessibilityLabel("Keep window on top")
                     Button { showAppearance.toggle() } label: { Image(systemName: "paintpalette") }
-                        .controlSize(.small).help(L("Colour"))
+                        .controlSize(.small).help(L("Colour")).accessibilityLabel("Colour and theme")
                         .popover(isPresented: $showAppearance) { AppearanceView() }
                     LanguageMenu().menuStyle(.button).controlSize(.small).fixedSize().labelStyle(.iconOnly)
                 }
@@ -173,7 +198,8 @@ struct ContentView: View {
         if keys.apiKey.isEmpty { keySetup } else {
             switch page {
             case .home: homePage
-            case .search: searchPage
+            case .search: searchPage.onAppear { searchFocused = true }
+            case .nowPlaying: nowPlayingPage
             case .list(let ref): listPage(ref)
             }
         }
@@ -221,7 +247,7 @@ struct ContentView: View {
                     Button(action: play) {
                         Image(systemName: "play.fill").font(.system(size: 14)).foregroundStyle(.white)
                             .frame(width: 34, height: 34).background(.black.opacity(0.55), in: Circle())
-                    }.buttonStyle(.plain).padding(8)
+                    }.buttonStyle(.plain).padding(8).accessibilityHidden(true)
                 }
             Text(t.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
             Text(t.channel).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
@@ -230,6 +256,36 @@ struct ContentView: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: play)
         .contextMenu { trackMenu(t, in: nil) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(t.title), \(t.channel)")
+        .accessibilityHint("Plays this song")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default, play)
+    }
+
+    /// Full Now Playing screen: big artwork on the left, big synced lyrics on the right.
+    private var nowPlayingPage: some View {
+        ZStack {
+            if let url = player.current?.thumbnail {
+                AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { Color.clear }
+                    .blur(radius: 60).opacity(0.35).clipped().accessibilityHidden(true)
+            }
+            if let t = player.current {
+                HStack(alignment: .center, spacing: 40) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Artwork(url: t.thumbnail, size: 300, radius: 12)
+                        Text(t.title).font(.title2.bold()).lineLimit(2)
+                        Text(t.channel).font(.title3).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    .frame(width: 300)
+                    LyricsView(player: player, clock: player.clock, track: t, large: true)
+                }
+                .padding(32)
+            } else {
+                emptyState(icon: "play.circle", text: L("Nothing playing"))
+            }
+        }
+        .clipped()
     }
 
     private var searchPage: some View {
@@ -243,7 +299,12 @@ struct ContentView: View {
             if searching {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if results.isEmpty {
-                emptyState(icon: "magnifyingglass", text: L("Search YouTube music"))
+                VStack(spacing: 8) {
+                    emptyState(icon: "magnifyingglass", text: L("Search YouTube music"))
+                    ForEach(suggestions, id: \.self) { q in
+                        Button { query = q; runSearch() } label: { Label(q, systemImage: "clock.arrow.circlepath") }.buttonStyle(.link)
+                    }
+                }.frame(maxHeight: .infinity, alignment: .top)
             } else {
                 songList(results, ref: nil)
             }
@@ -324,7 +385,7 @@ struct ContentView: View {
                     Spacer()
                     if !player.queue.isEmpty {
                         Button { nameText = ""; prompt = .saveQueue } label: { Image(systemName: "square.and.arrow.down") }
-                            .help(L("Save queue as list…")).controlSize(.small)
+                            .help(L("Save queue as list…")).controlSize(.small).accessibilityLabel("Save queue as list")
                     }
                 }.padding(.horizontal, 12)
                 List {
@@ -340,6 +401,10 @@ struct ContentView: View {
                         }
                         .contentShape(Rectangle())
                         .onTapGesture { player.playQueue(at: i) }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(i + 1). \(t.title), \(t.channel)\(i == player.index ? ", now playing" : "")")
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction(.default) { player.playQueue(at: i) }
                     }
                     .onMove { player.moveQueue(from: $0, to: $1) }
                     .onDelete { player.removeFromQueue($0) }
@@ -360,6 +425,8 @@ struct ContentView: View {
 
     private func show(_ text: String) {
         toast = text
+        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+                             userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
         Task { try? await Task.sleep(for: .seconds(2)); if toast == text { toast = nil } }
     }
 
@@ -458,6 +525,7 @@ struct Artwork: View {
         .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: radius))
         .overlay(RoundedRectangle(cornerRadius: radius).stroke(Color.primary.opacity(0.08)))
         .shadow(color: .black.opacity(size > 100 ? 0.15 : 0), radius: 6, y: 3)
+        .accessibilityHidden(true)
     }
 }
 
@@ -479,6 +547,7 @@ struct Mosaic: View {
         }
         .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: 10))
         .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+        .accessibilityHidden(true)
     }
 }
 
@@ -514,13 +583,20 @@ struct SongRow<Menu_: View>: View {
             Button(action: toggleFavorite) {
                 Image(systemName: favorite ? "heart.fill" : "heart").foregroundStyle(favorite ? Color.red : Color.secondary)
             }.buttonStyle(.plain).opacity(hover || favorite ? 1 : 0)
+                .accessibilityLabel(favorite ? "Remove from favorites" : "Add to favorites")
             Menu { menu() } label: { Image(systemName: "ellipsis").foregroundStyle(.secondary) }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().opacity(hover ? 1 : 0)
+                .accessibilityLabel("More actions for \(track.title)")
         }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
         .onHover { hover = $0 }
         .onTapGesture(count: 2, perform: play)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(number). \(track.title), \(track.channel)\(playing ? (isPlaying ? ", now playing" : ", current song, paused") : "")")
+        .accessibilityAction(.default, play)
+        .accessibilityAction(named: "Play", play)
+        .accessibilityAction(named: favorite ? "Remove from favorites" : "Add to favorites", toggleFavorite)
     }
 }
 
@@ -548,6 +624,8 @@ struct NowPlayingPill: View {
                                player.isSeeking = editing
                                if !editing { player.seek(to: clock.position) }
                            }).controlSize(.mini)
+                        .accessibilityLabel("Song position")
+                        .accessibilityValue("\(fmt(clock.position)) of \(fmt(clock.duration))")
                     Text("-" + fmt(max(clock.duration - clock.position, 0))).monospacedDigit()
                 }.font(.system(size: 9)).foregroundStyle(.secondary)
             }
@@ -555,6 +633,8 @@ struct NowPlayingPill: View {
         .padding(.horizontal, 10).padding(.vertical, 4)
         .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.08)))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(player.current.map { "Now playing: \($0.title), \($0.channel)" } ?? "Nothing playing")
     }
 
     private func fmt(_ s: Double) -> String { let n = Int(max(s, 0)); return String(format: "%d:%02d", n / 60, n % 60) }

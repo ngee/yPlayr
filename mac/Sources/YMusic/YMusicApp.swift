@@ -23,6 +23,15 @@ struct YMusicApp: App {
         .defaultSize(width: 1100, height: 720)
         .windowToolbarStyle(.unified)
         .commands {
+            CommandMenu("Playback") {
+                Button("Play / Pause") { player.togglePlay() }.keyboardShortcut(.space, modifiers: [])
+                Button("Next Song") { player.next() }.keyboardShortcut(.rightArrow, modifiers: .command)
+                Button("Previous Song") { player.previous() }.keyboardShortcut(.leftArrow, modifiers: .command)
+                Button("Volume Up") { player.volume = min(player.volume + 10, 100) }.keyboardShortcut(.upArrow, modifiers: .command)
+                Button("Volume Down") { player.volume = max(player.volume - 10, 0) }.keyboardShortcut(.downArrow, modifiers: .command)
+                Button("Shuffle") { player.shuffle.toggle() }.keyboardShortcut("s", modifiers: [.command, .option])
+                Button("Repeat") { player.repeatAll.toggle() }.keyboardShortcut("r", modifiers: [.command, .option])
+            }
             CommandGroup(replacing: .importExport) {
                 Button(L("Export Library…")) { Backup.export(library) }
                 Button(L("Import Library…")) { Backup.importFile(library) }
