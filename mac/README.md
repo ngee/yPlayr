@@ -107,6 +107,8 @@ never deletes anything.
   queue and lyrics panel) and the *Small player* (full, Mini and Roll-up sizes). Switch with **View Style** or ⌥⌘1 / ⌥⌘2;
   the app remembers your choice
 - **Repeat** cycles off → all songs → this song
+- **Artist pages:** click an artist name (or right-click a song → Go to artist) for the channel's picture, followers and top songs
+- **Song lengths** in the lists and queue; **drag songs onto a list** in the sidebar, and drag your lists to reorder them
 - **Lyrics translation:** for songs that are not in English, a *Translate to English* switch shows an English line under
   each lyric line (Studio; translated on your Mac by Apple's Translation, macOS 15+; nothing is sent to a server)
 - **Dark mode:** System, Light or Dark (Settings → General)
