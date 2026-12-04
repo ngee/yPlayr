@@ -6,5 +6,6 @@ struct Track: Hashable {
     let channel: String
     let thumbnail: URL?
     var duration: Int? = nil   // seconds, when known
+    var channelID: String? = nil   // YouTube channel, when known (for artist pages)
     let uid = UUID()        // unique per list entry (same song can appear twice)
 }

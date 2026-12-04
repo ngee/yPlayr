@@ -1,20 +1,22 @@
 import SwiftUI   // for move(fromOffsets:) / remove(atOffsets:)
 
 extension Track: Codable {
-    enum CodingKeys: String, CodingKey { case id, title, channel, thumbnail, duration }
+    enum CodingKeys: String, CodingKey { case id, title, channel, thumbnail, duration, channelID }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         self.init(id: try c.decode(String.self, forKey: .id),
                   title: try c.decode(String.self, forKey: .title),
                   channel: try c.decode(String.self, forKey: .channel),
                   thumbnail: try c.decodeIfPresent(URL.self, forKey: .thumbnail),
-                  duration: try c.decodeIfPresent(Int.self, forKey: .duration))
+                  duration: try c.decodeIfPresent(Int.self, forKey: .duration),
+                  channelID: try c.decodeIfPresent(String.self, forKey: .channelID))
     }
     func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
         try c.encode(id, forKey: .id); try c.encode(title, forKey: .title)
         try c.encode(channel, forKey: .channel); try c.encodeIfPresent(thumbnail, forKey: .thumbnail)
         try c.encodeIfPresent(duration, forKey: .duration)
+        try c.encodeIfPresent(channelID, forKey: .channelID)
     }
 }
 

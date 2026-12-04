@@ -190,4 +190,9 @@ module.exports = { code: 'es', name: 'Español', t: {
   "API Key": "Clave API",
   "System": "Sistema",
   "Length": "Duración",
+  "Go to artist": "Ir al artista",
+  "Go to artist %@": "Ir al artista %@",
+  "%@ subscribers": "%@ suscriptores",
+  "Top songs": "Canciones más escuchadas",
+  "Show all %lld": "Ver todo (%lld)",
 } };

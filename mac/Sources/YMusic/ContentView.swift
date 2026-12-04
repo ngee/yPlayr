@@ -2,9 +2,13 @@ import SwiftUI
 import AppKit
 
 /// Studio: the full main window: sidebar, toolbar with the now-playing pill, content area, inspector.
+/// A song's artist (YouTube channel). `channelID` can be missing for songs saved long ago; it is looked up from the video.
+struct ArtistRef: Hashable { var channelID: String?; var videoID: String; var name: String }
+
 enum Page: Hashable {
     case home, search
     case list(ListRef)
+    case artist(ArtistRef)
 }
 
 struct StudioView: View {
@@ -29,6 +33,11 @@ struct StudioView: View {
     @State private var keyDraft = ""
     @FocusState private var searchFocused: Bool
     @ObservedObject private var durations = DurationStore.shared
+    @State private var artistInfo: YouTubeAPI.ArtistInfo?
+    @State private var artistTracks: [Track] = []
+    @State private var artistLoading = false
+    @State private var artistError: String?
+    private static var artistCache: [String: (YouTubeAPI.ArtistInfo?, [Track])] = [:]
 
     @State private var confirmDelete: UUID?
     @State private var prompt: Prompt?
@@ -68,7 +77,7 @@ struct StudioView: View {
                 .accessibilityLabel(L("Repeat")).accessibilityValue(player.repeatMode.label)
             }
             ToolbarItem(placement: .principal) {
-                NowPlayingPill(player: player, clock: player.clock)
+                NowPlayingPill(player: player, clock: player.clock, openArtist: { if let t = player.current { openArtist(t) } })
                     .frame(minWidth: 180, idealWidth: 340, maxWidth: 520)
             }
             ToolbarItem(placement: .primaryAction) {
@@ -140,22 +149,29 @@ struct StudioView: View {
     private var sidebar: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-            HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField(L("Search YouTube music"), text: $query)
-                    .textFieldStyle(.plain).focused($searchFocused)
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .semibold)).foregroundStyle(theme.color)
+                TextField("", text: $query, prompt: Text(L("Search YouTube music")).foregroundColor(.primary.opacity(0.6)))
+                    .textFieldStyle(.plain).font(.system(size: 14)).focused($searchFocused)
                     .onSubmit { runSearch() }
                     .accessibilityLabel(L("Search"))
                 if searching { ProgressView().controlSize(.small) }
                 else if !query.isEmpty {
                     Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
                         .buttonStyle(.plain).accessibilityLabel(L("Clear search"))
+                } else if !searchFocused {
+                    Text("⌘F").font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
+                        .padding(.horizontal, 5).padding(.vertical, 1)
+                        .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 4))
                 }
             }
-            .padding(7).background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
-            .padding(.leading, 10).padding(.top, 10).padding(.bottom, 4)
+            .padding(.horizontal, 10).frame(height: 36)
+            .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(searchFocused ? theme.color : Color.primary.opacity(0.22), lineWidth: searchFocused ? 2 : 1))
+            .shadow(color: .black.opacity(0.06), radius: 2, y: 1)
+            .padding(.leading, 10).padding(.top, 10).padding(.bottom, 6)
             SettingsLink { Image(systemName: "gearshape").font(.title3).foregroundStyle(.secondary) }
-                .buttonStyle(.plain).padding(.top, 6).padding(.trailing, 10).padding(.leading, 4)
+                .buttonStyle(.plain).padding(.top, 4).padding(.trailing, 10).padding(.leading, 6)
                 .help(L("Settings") + " (⌘,)").accessibilityLabel(L("Settings"))
             }
             .background(Button("") { page = .search; searchFocused = true }.keyboardShortcut("f", modifiers: .command).opacity(0).accessibilityHidden(true))
@@ -225,6 +241,7 @@ struct StudioView: View {
             case .home: homePage
             case .search: searchPage.onAppear { searchFocused = true }
             case .list(let ref): listPage(ref)
+            case .artist(let a): artistPage(a)
             }
         }
     }
@@ -257,12 +274,17 @@ struct StudioView: View {
                 Button { page = .list(ref) } label: {
                     HStack(spacing: 4) { Text(title).font(.title2.bold()); Image(systemName: "chevron.right").font(.subheadline.bold()).foregroundStyle(.secondary) }
                 }.buttonStyle(.plain)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: 16) {
-                        ForEach(Array(tracks.prefix(20).enumerated()), id: \.element.uid) { i, t in
-                            card(t) { player.play(tracks, at: i) }
-                        }
+                // A wrapping grid instead of a sideways scroller: every card is fully visible and the
+                // whole page scrolls up and down. The title above opens the complete list.
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 160, maximum: 190), spacing: 18, alignment: .top)],
+                          alignment: .leading, spacing: 20) {
+                    ForEach(Array(tracks.prefix(12).enumerated()), id: \.element.uid) { i, t in
+                        card(t) { player.play(tracks, at: i) }
                     }
+                }
+                if tracks.count > 12 {
+                    Button { page = .list(ref) } label: { Text(L("Show all %lld", tracks.count)).font(.callout) }
+                        .buttonStyle(.link)
                 }
             }
         }
@@ -278,7 +300,7 @@ struct StudioView: View {
                     }.buttonStyle(.plain).padding(8).accessibilityHidden(true)
                 }
             Text(t.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
-            Text(t.channel).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
+            ArtistLink(name: t.channel, size: 12, action: { openArtist(t) })
         }
         .frame(width: 160)
         .contentShape(Rectangle())
@@ -290,6 +312,70 @@ struct StudioView: View {
         .accessibilityHint(L("Plays this song"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, play)
+    }
+
+    // MARK: Artist page
+
+    private func openArtist(_ t: Track) {
+        page = .artist(ArtistRef(channelID: t.channelID, videoID: t.id, name: t.channel))
+    }
+
+    private func artistPage(_ a: ArtistRef) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 20) {
+                Group {
+                    if let img = artistInfo?.image {
+                        AsyncImage(url: img) { $0.resizable().scaledToFill() } placeholder: { Color.gray.opacity(0.2) }
+                    } else { ZStack { Color.gray.opacity(0.15); Image(systemName: "person.fill").font(.system(size: 50)).foregroundStyle(.secondary) } }
+                }
+                .frame(width: 150, height: 150).clipShape(Circle())
+                .shadow(color: .black.opacity(0.2), radius: 8, y: 4).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(artistInfo?.name ?? a.name).font(.system(size: 30, weight: .bold)).lineLimit(2)
+                    if let n = artistInfo?.subscribers {
+                        Text(L("%@ subscribers", n.formatted(.number.notation(.compactName)))).foregroundStyle(.secondary)
+                    }
+                    HStack {
+                        Button { player.play(artistTracks, at: 0) } label: { Label(L("Play"), systemImage: "play.fill").frame(minWidth: 70) }
+                            .buttonStyle(.borderedProminent).controlSize(.large)
+                        Button { player.shuffle = true; player.play(artistTracks.shuffled(), at: 0) } label: { Label(L("Shuffle"), systemImage: "shuffle").frame(minWidth: 70) }
+                            .buttonStyle(.bordered).controlSize(.large)
+                        Button { artistTracks.forEach { player.enqueue($0) }; show(L("Added to queue")) } label: { Image(systemName: "text.badge.plus") }
+                            .buttonStyle(.bordered).controlSize(.large).help(L("Add all to queue"))
+                    }.disabled(artistTracks.isEmpty).padding(.top, 6)
+                }
+                Spacer()
+            }
+            .padding(24)
+            Text(L("Top songs")).font(.title2.bold()).padding(.horizontal, 24).padding(.bottom, 6)
+            if let e = artistError { Text(e).font(.callout).foregroundStyle(.red).padding(.horizontal, 24) }
+            if artistLoading {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if artistTracks.isEmpty {
+                emptyState(icon: "person.wave.2", text: artistError == nil ? L("No playable songs in that playlist.") : "")
+            } else {
+                songList(artistTracks, ref: nil)
+            }
+        }
+        .task(id: a) { await loadArtist(a) }
+    }
+
+    private func loadArtist(_ a: ArtistRef) async {
+        artistLoading = true; artistError = nil; artistInfo = nil; artistTracks = []
+        defer { artistLoading = false }
+        do {
+            var cid = a.channelID
+            if cid == nil { cid = try await YouTubeAPI.channelID(ofVideo: a.videoID, key: keys.apiKey) }
+            guard let cid else { artistError = L("That video can't be played here."); return }
+            if let c = Self.artistCache[cid] { artistInfo = c.0; artistTracks = c.1; return }
+            async let info = YouTubeAPI.artistInfo(cid, key: keys.apiKey)
+            let top = try await YouTubeAPI.channelTop(cid, key: keys.apiKey)
+            let i = try? await info
+            guard page == .artist(a) else { return }          // moved on while loading
+            artistInfo = i; artistTracks = top.tracks
+            Self.artistCache[cid] = (i, top.tracks)
+            durations.learn(top.tracks)
+        } catch { artistError = error.localizedDescription }
     }
 
     private var searchPage: some View {
@@ -354,6 +440,7 @@ struct StudioView: View {
                         isPlaying: player.isPlaying, accent: theme.color,
                         favorite: library.isFavorite(t),
                         time: DurationStore.format(durations.seconds(t)),
+                        openArtist: { openArtist(t) },
                         play: { player.play(tracks, at: i) },
                         toggleFavorite: { if !library.toggleFavorite(t) { show(L("Already in Favorites")) } },
                         menu: { trackMenu(t, in: ref) })
@@ -459,6 +546,7 @@ struct StudioView: View {
 
     @ViewBuilder private func trackMenu(_ t: Track, in ref: ListRef?) -> some View {
         Button(L("Add to queue")) { player.enqueue(t); show(L("Added to queue")) }
+        Button(L("Go to artist")) { openArtist(t) }
         Button(library.isFavorite(t) ? L("Remove from favorites") : L("Add to favorites")) {
             if !library.toggleFavorite(t) { show(L("Already in Favorites")); return }
             show(L(library.isFavorite(t) ? "Added to Favorites" : "Removed from Favorites"))
@@ -572,6 +660,7 @@ struct SongRow<Menu_: View>: View {
     let accent: Color
     let favorite: Bool
     let time: String
+    let openArtist: () -> Void
     let play: () -> Void
     let toggleFavorite: () -> Void
     @ViewBuilder let menu: () -> Menu_
@@ -591,7 +680,7 @@ struct SongRow<Menu_: View>: View {
             Artwork(url: track.thumbnail, size: 40, radius: 4)
             VStack(alignment: .leading, spacing: 1) {
                 Text(track.title).font(.system(size: 13, weight: playing ? .semibold : .regular)).foregroundStyle(playing ? accent : .primary).lineLimit(1)
-                Text(track.channel).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
+                ArtistLink(name: track.channel, size: 12, action: openArtist)
             }
             Spacer()
             Text(time).font(.system(size: 12)).monospacedDigit().foregroundStyle(.secondary).frame(width: 52, alignment: .trailing)
@@ -620,6 +709,7 @@ struct SongRow<Menu_: View>: View {
 struct NowPlayingPill: View {
     @ObservedObject var player: PlayerController
     @ObservedObject var clock: PlaybackClock
+    var openArtist: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 10) {
@@ -627,7 +717,7 @@ struct NowPlayingPill: View {
             VStack(spacing: 2) {
                 if let t = player.current {
                     Text(t.title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                    Text(t.channel).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                    ArtistLink(name: t.channel, size: 11, action: openArtist)
                 } else {
                     Image(systemName: "apple.logo").hidden().frame(height: 0)
                     Text(L("Nothing playing")).font(.system(size: 12)).foregroundStyle(.secondary)
@@ -769,5 +859,25 @@ struct DragIfFixed: ViewModifier {
     let enabled: Bool
     func body(content: Content) -> some View {
         if enabled { content.draggable(TrackPayload(track: track)) } else { content }
+    }
+}
+
+
+/// An artist name that looks clickable: underlined and in the accent colour under the pointer.
+struct ArtistLink: View {
+    let name: String
+    let size: CGFloat
+    let action: () -> Void
+    @EnvironmentObject var theme: ThemeStore
+    @State private var hover = false
+    var body: some View {
+        Button(action: action) {
+            Text(name).font(.system(size: size)).underline(hover).lineLimit(1)
+                .foregroundStyle(hover ? theme.color : Color.secondary)
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
+        .help(L("Go to artist"))
+        .accessibilityLabel(L("Go to artist %@", name))
     }
 }

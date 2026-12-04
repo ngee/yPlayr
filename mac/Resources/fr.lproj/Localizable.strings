@@ -189,3 +189,8 @@
 "API Key" = "Clé API";
 "System" = "Système";
 "Length" = "Durée";
+"Go to artist" = "Aller à l'artiste";
+"Go to artist %@" = "Aller à l'artiste %@";
+"%@ subscribers" = "%@ abonnés";
+"Top songs" = "Titres populaires";
+"Show all %lld" = "Tout afficher (%lld)";
