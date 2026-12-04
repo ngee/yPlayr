@@ -1,18 +1,20 @@
 import SwiftUI   // for move(fromOffsets:) / remove(atOffsets:)
 
 extension Track: Codable {
-    enum CodingKeys: String, CodingKey { case id, title, channel, thumbnail }
+    enum CodingKeys: String, CodingKey { case id, title, channel, thumbnail, duration }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         self.init(id: try c.decode(String.self, forKey: .id),
                   title: try c.decode(String.self, forKey: .title),
                   channel: try c.decode(String.self, forKey: .channel),
-                  thumbnail: try c.decodeIfPresent(URL.self, forKey: .thumbnail))
+                  thumbnail: try c.decodeIfPresent(URL.self, forKey: .thumbnail),
+                  duration: try c.decodeIfPresent(Int.self, forKey: .duration))
     }
     func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
         try c.encode(id, forKey: .id); try c.encode(title, forKey: .title)
         try c.encode(channel, forKey: .channel); try c.encodeIfPresent(thumbnail, forKey: .thumbnail)
+        try c.encodeIfPresent(duration, forKey: .duration)
     }
 }
 
@@ -206,6 +208,9 @@ final class LibraryStore: ObservableObject {
         case .playlist(let id): return playlists.first { $0.id == id }?.tracks ?? []
         }
     }
+    /// Reorder your lists (sidebar drag).
+    func movePlaylists(from: IndexSet, to: Int) { playlists.move(fromOffsets: from, toOffset: to) }
+
     func remove(at offsets: IndexSet, from ref: ListRef) {
         switch ref {
         case .favorites: favorites.remove(atOffsets: offsets)

@@ -189,4 +189,5 @@ module.exports = { code: 'es', name: 'Español', t: {
   "General": "General",
   "API Key": "Clave API",
   "System": "Sistema",
+  "Length": "Duración",
 } };

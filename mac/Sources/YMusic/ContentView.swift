@@ -28,6 +28,7 @@ struct StudioView: View {
     @State private var hiddenCount = 0
     @State private var keyDraft = ""
     @FocusState private var searchFocused: Bool
+    @ObservedObject private var durations = DurationStore.shared
 
     @State private var confirmDelete: UUID?
     @State private var prompt: Prompt?
@@ -166,6 +167,10 @@ struct StudioView: View {
                 Section(L("Library")) {
                     Label(L("Recently played"), systemImage: "clock").tag(Page.list(.recent))
                     Label(L("Favorites"), systemImage: "heart").tag(Page.list(.favorites))
+                        .dropDestination(for: TrackPayload.self) { items, _ in
+                            for i in items where !library.isFavorite(i.track) { _ = library.toggleFavorite(i.track) }
+                            show(L("Added to Favorites")); return !items.isEmpty
+                        }
                     Label(L("Forgotten favorites"), systemImage: "hourglass").tag(Page.list(.forgotten))
                 }
                 Section(L("Lists")) {
@@ -175,7 +180,12 @@ struct StudioView: View {
                                 Button(L("Rename…")) { nameText = pl.name; prompt = .rename(pl.id) }
                                 Button(L("Delete"), role: .destructive) { confirmDelete = pl.id }
                             }
+                            .dropDestination(for: TrackPayload.self) { items, _ in
+                                for i in items { show(L(library.add(i.track, to: pl.id) ? "Added to “%@”" : "Already in “%@”", pl.name)) }
+                                return !items.isEmpty
+                            }
                     }
+                    .onMove { library.movePlaylists(from: $0, to: $1) }
                     Button { nameText = ""; prompt = .newList(nil) } label: { Label(L("New list…"), systemImage: "plus") }
                         .buttonStyle(.plain).foregroundStyle(.secondary)
                 }
@@ -273,6 +283,7 @@ struct StudioView: View {
         .frame(width: 160)
         .contentShape(Rectangle())
         .onTapGesture(perform: play)
+        .draggable(TrackPayload(track: t))
         .contextMenu { trackMenu(t, in: nil) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(t.title), \(t.channel)")
@@ -342,16 +353,19 @@ struct StudioView: View {
                 SongRow(track: t, number: i + 1, playing: player.current?.id == t.id,
                         isPlaying: player.isPlaying, accent: theme.color,
                         favorite: library.isFavorite(t),
+                        time: DurationStore.format(durations.seconds(t)),
                         play: { player.play(tracks, at: i) },
                         toggleFavorite: { if !library.toggleFavorite(t) { show(L("Already in Favorites")) } },
                         menu: { trackMenu(t, in: ref) })
                     .contextMenu { trackMenu(t, in: ref) }
+                    .modifier(DragIfFixed(track: t, enabled: ref == nil || ref == .recent || ref == .forgotten))
             }
             .onMove(perform: ref.map { r in { library.move(from: $0, to: $1, in: r) } })
             .onDelete(perform: ref.map { r in { library.remove(at: $0, from: r) } })
         }
         .listStyle(.inset(alternatesRowBackgrounds: true))
         .scrollContentBackground(.hidden)
+        .task(id: tracks.map(\.id)) { await durations.fill(tracks, key: keys.apiKey) }
     }
 
     private func emptyState(icon: String, text: String) -> some View {
@@ -395,6 +409,7 @@ struct StudioView: View {
                                 Text(t.channel).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
                             }
                             Spacer()
+                            Text(DurationStore.format(durations.seconds(t))).font(.system(size: 11)).monospacedDigit().foregroundStyle(.secondary)
                             if i == player.index { Image(systemName: "waveform").foregroundStyle(theme.color) }
                         }
                         .contentShape(Rectangle())
@@ -491,7 +506,7 @@ struct StudioView: View {
                     }
                 } else {
                     let r = try await YouTubeAPI.search(q, key: keys.apiKey)
-                    results = r.tracks; hiddenCount = r.hidden
+                    results = r.tracks; hiddenCount = r.hidden; durations.learn(r.tracks)
                 }
             } catch { self.error = error.localizedDescription }
             searching = false
@@ -556,6 +571,7 @@ struct SongRow<Menu_: View>: View {
     let isPlaying: Bool
     let accent: Color
     let favorite: Bool
+    let time: String
     let play: () -> Void
     let toggleFavorite: () -> Void
     @ViewBuilder let menu: () -> Menu_
@@ -578,6 +594,8 @@ struct SongRow<Menu_: View>: View {
                 Text(track.channel).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
+            Text(time).font(.system(size: 12)).monospacedDigit().foregroundStyle(.secondary).frame(width: 52, alignment: .trailing)
+                .accessibilityLabel(time.isEmpty ? "" : L("Length") + " " + time)
             Button(action: toggleFavorite) {
                 Image(systemName: favorite ? "heart.fill" : "heart").foregroundStyle(favorite ? Color.red : Color.secondary)
             }.buttonStyle(.plain).opacity(hover || favorite ? 1 : 0)
@@ -741,5 +759,15 @@ struct ContentView: View {
                 }
             }
         }
+    }
+}
+
+
+/// Lets a song be dragged onto a sidebar list. Only where the rows are not reordered by dragging.
+struct DragIfFixed: ViewModifier {
+    let track: Track
+    let enabled: Bool
+    func body(content: Content) -> some View {
+        if enabled { content.draggable(TrackPayload(track: track)) } else { content }
     }
 }

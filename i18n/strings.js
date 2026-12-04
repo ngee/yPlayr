@@ -211,5 +211,6 @@ module.exports = {
     ["General", "Général", "Allgemein", "Generale", "Të përgjithshme", "Genel"],
     ["API Key", "Clé API", "API-Schlüssel", "Chiave API", "Çelësi API", "API anahtarı"],
     ["System", "Système", "System", "Sistema", "Sistemi", "Sistem"],
+    ["Length", "Durée", "Länge", "Durata", "Kohëzgjatja", "Süre"],
   ],
 };

@@ -87,7 +87,7 @@ enum YouTubeAPI {
                 struct CD: Decodable {
                     struct RR: Decodable { let allowed: [String]?; let blocked: [String]? }
                     struct CR: Decodable { let ytRating: String? }
-                    let regionRestriction: RR?; let contentRating: CR?
+                    let regionRestriction: RR?; let contentRating: CR?; let duration: String?
                 }
                 let id: String; let snippet: S; let status: St; let contentDetails: CD
             }
@@ -108,10 +108,34 @@ enum YouTubeAPI {
                     if let allowed = rr.allowed, !allowed.contains(region) { continue }
                 }
                 byID[i.id] = Track(id: i.id, title: decode(i.snippet.title), channel: decode(i.snippet.channelTitle),
-                                   thumbnail: i.snippet.thumbnails.url)
+                                   thumbnail: i.snippet.thumbnails.url, duration: parseDuration(i.contentDetails.duration))
             }
         }
         return wanted.compactMap { byID[$0] }
+    }
+
+    /// ISO 8601 duration ("PT1H2M30S", "PT3M45S", "PT45S") to seconds.
+    static func parseDuration(_ s: String?) -> Int? {
+        guard let s, s.hasPrefix("PT") else { return nil }
+        var total = 0, num = 0
+        for ch in s.dropFirst(2) {
+            if let d = ch.wholeNumberValue { num = num * 10 + d; continue }
+            switch ch { case "H": total += num * 3600; case "M": total += num * 60; case "S": total += num; default: return nil }
+            num = 0
+        }
+        return total
+    }
+
+    /// Lengths of videos we only know by id (older saved songs). 1 quota unit per 50 videos.
+    static func durations(_ ids: [String], key: String) async throws -> [String: Int] {
+        struct R: Decodable { struct I: Decodable { struct CD: Decodable { let duration: String? }; let id: String; let contentDetails: CD }; let items: [I]? }
+        var out: [String: Int] = [:]
+        for chunk in stride(from: 0, to: ids.count, by: 50) {
+            let part = ids[chunk..<min(chunk + 50, ids.count)].joined(separator: ",")
+            let r: R = try await get("videos", key: key, ["part": "contentDetails", "id": part])
+            for i in r.items ?? [] { if let d = parseDuration(i.contentDetails.duration) { out[i.id] = d } }
+        }
+        return out
     }
 
     // MARK: Plumbing
