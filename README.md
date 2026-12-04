@@ -5,6 +5,11 @@ YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink th
 The Mac app has two views you can switch between: **Studio** (a full window with sidebar, search, lists, queue and lyrics)
 and the original **Small player**.
 
+## Download
+
+- **macOS 14+:** [yPlayr for macOS 1.1.0 (dmg)](https://github.com/ngee/yPlayr/releases/tag/mac-v1.1.0). Open it and drag yPlayr onto Applications; right-click, Open the first time.
+- **Windows 11:** [latest Windows installer](https://github.com/ngee/yPlayr/releases/latest).
+
 ## Lyrics and lyrics translator
 
 - **Lyrics:** time-synced lyrics follow the song; click any line to jump there. A sync control (±0.5 s) fixes songs
