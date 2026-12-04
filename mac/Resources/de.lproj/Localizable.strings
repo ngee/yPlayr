@@ -188,3 +188,9 @@
 "General" = "Allgemein";
 "API Key" = "API-Schlüssel";
 "System" = "System";
+"Length" = "Länge";
+"Go to artist" = "Zum Künstler";
+"Go to artist %@" = "Zu %@ wechseln";
+"%@ subscribers" = "%@ Abonnenten";
+"Top songs" = "Top-Songs";
+"Show all %lld" = "Alle anzeigen (%lld)";
