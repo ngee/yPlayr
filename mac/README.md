@@ -1,8 +1,9 @@
 # yPlayr (macOS)
 
 A small personal music player for macOS. It searches YouTube and plays the result through YouTube's
-official embedded player, shown as a tiny 4 cm × 2 cm picture in a corner of the screen.
-Light mode only, pink or Bosch colours, Winamp-style touches.
+official embedded player, shown as a tiny 4 cm × 2 cm picture. It has two views you can switch between at any
+time (menu **View Style**, ⌥⌘1 / ⌥⌘2): the **Studio** window (sidebar, search, lists, queue and lyrics) and the
+**Small player** (the original compact window). Light and dark mode, pink or Bosch colours, Winamp-style touches.
 
 ## The idea
 
@@ -102,7 +103,16 @@ never deletes anything.
 - Queue with drag-to-reorder, shuffle, repeat, **autoplay similar songs** (searches the last artist when the queue ends)
 - Favorites (heart), named lists, recently played, **forgotten favorites** (loved, not played for 14 days)
 - Search history suggestions, sleep timer (fades out), time-synced lyrics (click a line to jump)
-- Three sizes: full window, Mini (video + controls), Roll up (thin strip with a tiny picture)
+- **Two views:** *Studio* (resizable window with sidebar, search field, artwork shelves, song lists, now-playing bar,
+  queue and lyrics panel) and the *Small player* (full, Mini and Roll-up sizes). Switch with **View Style** or ⌥⌘1 / ⌥⌘2;
+  the app remembers your choice
+- **Repeat** cycles off → all songs → this song
+- **Lyrics translation:** for songs that are not in English, a *Translate to English* switch shows an English line under
+  each lyric line (Studio; translated on your Mac by Apple's Translation, macOS 15+; nothing is sent to a server)
+- **Dark mode:** System, Light or Dark (Settings → General)
+- **Settings:** tabbed window (General, API Key, Backup, Shortcuts), also reachable from the **Settings** menu, the gear button, or ⌘,
+- **VoiceOver:** buttons and rows have spoken labels; Playback menu shortcuts: Space play/pause, ⌘←/→ previous/next, ⌘↑/↓ volume,
+  ⌥⌘S shuffle, ⌥⌘R repeat, ⌥⌘L lyrics, ⌥⌘Q queue, ⌘F search
 - Menu-bar mini player; media keys; global shortcuts **⌃⌥⌘P** play/pause, **⌃⌥⌘←/→** previous/next, **⌃⌥⌘↑/↓** volume
 - Themes: ten pinks and four Bosch paintings (the Bosch themes also change the Dock icon while the app runs)
 
@@ -118,7 +128,6 @@ Choosing the speaker is done with the normal macOS Sound controls; the app has n
 - **Embedding limits:** some label-owned videos can't be embedded and are skipped. Ads can play.
 - **Visualizer** is decorative; YouTube doesn't expose real audio data.
 - **Lyrics** come from LRCLIB (lrclib.net); only title and artist are sent. Timing can be off on videos with long intros (± buttons).
-- **Dark mode** is intentionally "Hell No !!".
 - **iPhone:** most code would carry over, but audio from a web embed normally stops when the phone locks.
 
 ## Credits

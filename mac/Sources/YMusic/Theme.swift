@@ -34,6 +34,17 @@ final class ThemeStore: ObservableObject {
         .init(name: "Hell Rust",      hex: 0x9C4A22, art: "bosch-city",   icon: "icon-city")
     ]
 
+    /// System / light / dark. New installs start in dark.
+    enum Mode: String, CaseIterable, Identifiable {
+        case system, light, dark
+        var id: String { rawValue }
+        var scheme: ColorScheme? { self == .system ? nil : (self == .light ? .light : .dark) }
+    }
+    @Published var mode: Mode = Mode(rawValue: UserDefaults.standard.string(forKey: "appearanceMode") ?? "dark") ?? .dark {
+        didSet { UserDefaults.standard.set(mode.rawValue, forKey: "appearanceMode") }
+    }
+    var scheme: ColorScheme? { mode.scheme }
+
     @Published var index: Int { didSet { UserDefaults.standard.set(index, forKey: "themeIndex"); applyIcon() } }
 
     init() {
@@ -58,6 +69,7 @@ final class ThemeStore: ObservableObject {
 /// Window background: soft pink tint, or aged-panel parchment with a faint Bosch painting.
 struct ThemeBackground: View {
     @EnvironmentObject var theme: ThemeStore
+    @Environment(\.colorScheme) private var scheme
 
     private static var cache: [String: NSImage] = [:]
     private static func painting(_ name: String?) -> NSImage? {
@@ -69,9 +81,9 @@ struct ThemeBackground: View {
 
     var body: some View {
         ZStack {
-            Color.white
+            Color(nsColor: .windowBackgroundColor)
             if theme.shade.bosch {
-                Color(red: 0.94, green: 0.89, blue: 0.78)
+                scheme == .dark ? Color(red: 0.20, green: 0.17, blue: 0.12) : Color(red: 0.94, green: 0.89, blue: 0.78)
                 if let img = Self.painting(theme.shade.art) {
                     Color.clear.overlay(Image(nsImage: img).resizable().scaledToFill().opacity(0.17)).clipped()
                 }
@@ -85,6 +97,7 @@ struct ThemeBackground: View {
 struct AppearanceView: View {
     @EnvironmentObject var theme: ThemeStore
     @EnvironmentObject var lang: LanguageStore
+    var showMode = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -98,20 +111,11 @@ struct AppearanceView: View {
             }
             Text(theme.shade.name).font(.caption).foregroundStyle(.secondary)
 
-            Divider()
-
-            Text(L("Mode")).font(.headline)
-            HStack {
-                Label(L("Light"), systemImage: "sun.max.fill")
-                Spacer()
-                Image(systemName: "checkmark").foregroundStyle(theme.color)
+            if showMode {
+                Divider()
+                Text(L("Mode")).font(.headline)
+                ModePicker()
             }
-            HStack {
-                Label(L("Dark"), systemImage: "moon.fill").foregroundStyle(.secondary)
-                Spacer()
-                Text(L("Hell No !!")).font(.system(size: 12, weight: .heavy)).italic().foregroundStyle(.primary)
-            }
-            .opacity(0.6)
         }
         .padding(16)
         .frame(width: 220)
@@ -131,5 +135,20 @@ struct AppearanceView: View {
         }
         .buttonStyle(.plain)
         .help(shade.name)
+    }
+}
+
+/// System / Light / Dark.
+struct ModePicker: View {
+    @EnvironmentObject var theme: ThemeStore
+    @EnvironmentObject var lang: LanguageStore
+    var body: some View {
+        Picker(L("Mode"), selection: $theme.mode) {
+            Text(L("System")).tag(ThemeStore.Mode.system)
+            Text(L("Light")).tag(ThemeStore.Mode.light)
+            Text(L("Dark")).tag(ThemeStore.Mode.dark)
+        }
+        .pickerStyle(.segmented).labelsHidden()
+        .accessibilityLabel(L("Mode"))
     }
 }
