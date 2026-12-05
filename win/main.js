@@ -226,7 +226,10 @@ function resize(m, h) {
   win.setContentSize(WIDTH[m], height);
   win.setResizable(false);
 }
-ipcMain.handle('win:mode', (_e, m, h) => resize(m, h));
+ipcMain.handle('win:mode', (_e, m, h) => {
+  if (!['full', 'mini', 'shade', 'studio'].includes(m)) return;
+  resize(m, Number.isFinite(h) ? h : undefined);
+});
 ipcMain.handle('win:pin', (_e, on) => { if (win) win.setAlwaysOnTop(!!on, 'floating'); });
 
 // ---------- files (export / import a backup) ----------
@@ -241,6 +244,7 @@ ipcMain.handle('file:import', async () => {
   const r = await dialog.showOpenDialog(win, { title: 'Choose a yPlayr backup file (it is added to what you have; nothing is deleted)',
     properties: ['openFile'], filters: [{ name: 'JSON', extensions: ['json'] }] });
   if (r.canceled || !r.filePaths[0]) return null;
+  if (fs.statSync(r.filePaths[0]).size > 20 * 1024 * 1024) throw new Error('Backup file is too large.');   // a real backup is a few hundred KB
   return fs.readFileSync(r.filePaths[0], 'utf8');
 });
 
@@ -249,7 +253,11 @@ const send = name => { if (win) win.webContents.send('cmd', name); };
 
 let LB = { file: 'File', exportLib: 'Export Library…', importLib: 'Import Library…', settings: 'Settings…', quit: 'Quit', playback: 'Playback',
   toggle: 'Play / Pause', next: 'Next', prev: 'Previous', show: 'Show yPlayr', play: 'Play', pause: 'Pause' };   // replaced by the UI language once it loads
-ipcMain.on('labels', (_e, l) => { LB = { ...LB, ...l }; buildMenu(); refreshTray(); });
+ipcMain.on('labels', (_e, l) => {
+  if (!l || typeof l !== 'object') return;
+  for (const k of Object.keys(LB)) if (typeof l[k] === 'string') LB[k] = l[k].slice(0, 100);   // known keys only, strings only
+  buildMenu(); refreshTray();
+});
 function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { label: LB.file, submenu: [
@@ -284,7 +292,7 @@ function buildTray() {
   refreshTray();
 }
 let refreshTray = () => {};
-ipcMain.on('player:state', (_e, p, t) => { playing = !!p; title = String(t || ''); refreshTray(); updateThumbar(playing); });
+ipcMain.on('player:state', (_e, p, t) => { playing = !!p; title = String(t || '').slice(0, 200); refreshTray(); updateThumbar(playing); });
 
 function registerShortcuts() {
   const map = {
