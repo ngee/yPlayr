@@ -73,7 +73,7 @@ Nothing else leaves your computer, and nothing is sent to the author.
 | macOS 14+ | [`mac/`](mac/) | Swift / SwiftUI | `mac/README.md` (`./build.sh`); Studio + Small player views, dark mode, lyrics translation (macOS 15+) |
 | Windows 11 | [`win/`](win/) | Electron | Installer from the Releases page (no Node.js needed), or `win/README.md` (`start.bat`) |
 
-Both apps are called **yPlayr**, are versioned separately (`mac/VERSION` is 1.3.0; the Windows version is in `win/package.json`), and use the same library backup
+Both apps are called **yPlayr**, are versioned separately (`mac/VERSION` is 1.3.1; the Windows version is in `win/package.json`), and use the same library backup
 format (File -> Export Library on one, Import on the other). The API key is never in the source.
 
 ## Feedback and feature requests
