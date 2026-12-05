@@ -207,3 +207,10 @@
 "Check for updates automatically" = "Check for updates automatically";
 "Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default." = "Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default.";
 "Dismiss" = "Dismiss";
+"Shortcuts" = "Shortcuts";
+"Could not load this artist." = "Could not load this artist.";
+"Play similar" = "Play similar";
+"No similar songs found." = "No similar songs found.";
+"%lld similar songs added" = "%lld similar songs added";
+"Update v%@ available — click to download" = "Update v%@ available — click to download";
+"Update ready — click to restart and install" = "Update ready — click to restart and install";

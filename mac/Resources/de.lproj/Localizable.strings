@@ -207,3 +207,10 @@
 "Check for updates automatically" = "Automatisch nach Updates suchen";
 "Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default." = "Einmal im Monat fragt yPlayr bei GitHub nach, ob es eine neuere Version gibt. GitHub sieht deine IP-Adresse; sonst wird nichts gesendet. Standardmäßig an.";
 "Dismiss" = "Ausblenden";
+"Shortcuts" = "Tastenkürzel";
+"Could not load this artist." = "Dieser Künstler konnte nicht geladen werden.";
+"Play similar" = "Ähnliche Songs abspielen";
+"No similar songs found." = "Keine ähnlichen Songs gefunden.";
+"%lld similar songs added" = "%lld ähnliche Songs hinzugefügt";
+"Update v%@ available — click to download" = "Update v%@ verfügbar – zum Herunterladen klicken";
+"Update ready — click to restart and install" = "Update bereit – zum Neustarten und Installieren klicken";

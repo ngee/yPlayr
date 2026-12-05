@@ -11,7 +11,6 @@ contextBridge.exposeInMainWorld('ymusic', {
   json: (url, params) => ipcRenderer.invoke('http:json', url, params),
   setMode: (mode, height) => ipcRenderer.invoke('win:mode', mode, height),
   setPin: on => ipcRenderer.invoke('win:pin', on),
-  setIcon: name => ipcRenderer.invoke('win:icon', name),
   exportFile: (name, text) => ipcRenderer.invoke('file:export', name, text),
   importFile: () => ipcRenderer.invoke('file:import'),
   setLabels: l => ipcRenderer.send('labels', l),
@@ -20,6 +19,7 @@ contextBridge.exposeInMainWorld('ymusic', {
   getScale: () => ipcRenderer.invoke('display:scale'),
   onUpdateAvailable: fn => ipcRenderer.on('update:available', (_e, v) => fn(v)),
   onUpdateReady: fn => ipcRenderer.on('update:ready', () => fn()),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
   downloadUpdate: () => ipcRenderer.invoke('update:download'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
 });
