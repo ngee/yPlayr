@@ -194,3 +194,16 @@
 "%@ subscribers" = "%@ abone";
 "Top songs" = "En çok dinlenen şarkılar";
 "Show all %lld" = "Tümünü göster (%lld)";
+"Check for Updates…" = "Güncellemeleri denetle…";
+"You're up to date" = "Güncelsiniz";
+"yPlayr %@ is the newest version." = "yPlayr %@ en son sürümdür.";
+"yPlayr %@ is available" = "yPlayr %@ kullanılabilir";
+"You have version %@." = "Sürümünüz: %@.";
+"Download" = "İndir";
+"Not now" = "Şimdi değil";
+"Couldn't check for updates" = "Güncellemeler denetlenemedi";
+"Check your internet connection and try again." = "İnternet bağlantınızı kontrol edip yeniden deneyin.";
+"Updates" = "Güncellemeler";
+"Check for updates automatically" = "Güncellemeleri otomatik denetle";
+"Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default." = "yPlayr ayda bir kez GitHub'a daha yeni bir sürüm olup olmadığını sorar. GitHub IP adresinizi görebilir; başka hiçbir şey gönderilmez. Varsayılan olarak açıktır.";
+"Dismiss" = "Kapat";
