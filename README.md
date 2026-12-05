@@ -7,7 +7,7 @@ and the original **Small player**.
 
 ## Download
 
-- **macOS 14+:** [yPlayr for macOS 1.2.1 (dmg)](https://github.com/ngee/yPlayr/releases/tag/mac-v1.2.1). Open it and drag yPlayr onto Applications; right-click, Open the first time.
+- **macOS 14+:** [yPlayr for macOS 1.3.0 (dmg)](https://github.com/ngee/yPlayr/releases/tag/mac-v1.3.0). Open it and drag yPlayr onto Applications; right-click, Open the first time.
 - **Windows 11:** [latest Windows installer](https://github.com/ngee/yPlayr/releases/latest).
 
 ## Lyrics and lyrics translator
