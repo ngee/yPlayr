@@ -194,3 +194,16 @@
 "%@ subscribers" = "%@ abonentë";
 "Top songs" = "Këngët më të dëgjuara";
 "Show all %lld" = "Shfaq të gjitha (%lld)";
+"Check for Updates…" = "Kontrollo për përditësime…";
+"You're up to date" = "Je i përditësuar";
+"yPlayr %@ is the newest version." = "yPlayr %@ është versioni më i ri.";
+"yPlayr %@ is available" = "yPlayr %@ është i disponueshëm";
+"You have version %@." = "Ti ke versionin %@.";
+"Download" = "Shkarko";
+"Not now" = "Jo tani";
+"Couldn't check for updates" = "Nuk u kontrollua dot për përditësime";
+"Check your internet connection and try again." = "Kontrollo lidhjen me internetin dhe provo përsëri.";
+"Updates" = "Përditësimet";
+"Check for updates automatically" = "Kontrollo automatikisht për përditësime";
+"Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default." = "Një herë në muaj yPlayr pyet GitHub-in nëse ekziston një version më i ri. GitHub e sheh adresën tënde IP; nuk dërgohet asgjë tjetër. E aktivizuar si parazgjedhje.";
+"Dismiss" = "Mbyll";

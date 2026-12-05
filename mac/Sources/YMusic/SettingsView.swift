@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Settings window: one tab per topic, native grouped forms, works in light and dark.
 struct SettingsView: View {
+    @AppStorage(UpdateStore.autoKey) private var autoUpdate = true
     @EnvironmentObject var keys: KeyStore
     @EnvironmentObject var lang: LanguageStore
     @EnvironmentObject var library: LibraryStore
@@ -29,6 +30,12 @@ struct SettingsView: View {
             }
             Section(L("Language")) {
                 LanguageMenu().menuStyle(.button).fixedSize()
+            }
+            Section(L("Updates")) {
+                Toggle(L("Check for updates automatically"), isOn: $autoUpdate)
+                Text(L("Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default."))
+                    .font(.caption).foregroundStyle(.secondary)
+                Button(L("Check for Updates…")) { UpdatePrompt.run() }
             }
         }
         .formStyle(.grouped)

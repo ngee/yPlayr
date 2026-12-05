@@ -59,6 +59,11 @@ your machine, and your API key stays in your Keychain (macOS) or is encrypted fo
 
 The app only talks to the services it needs to play music: YouTube (your searches, using your own API key, and the
 official player) and, for lyrics, the free community database LRCLIB, which receives just the song title and artist.
+The Mac app can also ask GitHub whether a newer version exists. That check runs when you choose
+**yPlayr → Check for Updates…**, and, unless you switch it off in Settings → General → Updates, automatically about
+once a month. It only reads GitHub's public list of releases: no account, no key, and nothing about you is sent, though
+GitHub can see your IP address like any website. The app never downloads or installs anything by itself; the "Download"
+button opens the release page in your browser.
 Nothing else leaves your computer, and nothing is sent to the author.
 
 ## Install

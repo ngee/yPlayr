@@ -194,3 +194,16 @@
 "%@ subscribers" = "%@ subscribers";
 "Top songs" = "Top songs";
 "Show all %lld" = "Show all %lld";
+"Check for Updates…" = "Check for Updates…";
+"You're up to date" = "You're up to date";
+"yPlayr %@ is the newest version." = "yPlayr %@ is the newest version.";
+"yPlayr %@ is available" = "yPlayr %@ is available";
+"You have version %@." = "You have version %@.";
+"Download" = "Download";
+"Not now" = "Not now";
+"Couldn't check for updates" = "Couldn't check for updates";
+"Check your internet connection and try again." = "Check your internet connection and try again.";
+"Updates" = "Updates";
+"Check for updates automatically" = "Check for updates automatically";
+"Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default." = "Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default.";
+"Dismiss" = "Dismiss";
