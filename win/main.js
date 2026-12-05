@@ -71,9 +71,10 @@ app.setName("yPlayr");
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
 const DATA = app.getPath('userData');            // %APPDATA%\yPlayr
-const FILES = { library: 'library.json', queue: 'queue.json', settings: 'settings.json' };
+const FILES = { library: 'library.json', queue: 'queue.json', settings: 'settings.json', durations: 'durations.json' };
 const WIDTH = { full: 480, mini: 480, shade: 340 };
 const FULL_HEIGHT = 580;
+const STUDIO = { w: 1100, h: 720, minW: 900, minH: 600 };     // the Studio view is a normal, resizable window
 
 let win = null, tray = null, server = null, port = 0, mode = 'full', playing = false, title = '';
 
@@ -85,7 +86,7 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self' https://www.youtube.com",
   "frame-src https://www.youtube.com",
-  "img-src 'self' https://*.ytimg.com",
+  "img-src 'self' https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com",
   "style-src 'self' 'unsafe-inline'",
   "connect-src https://www.googleapis.com https://lrclib.net",
 ].join('; ');
@@ -167,7 +168,7 @@ async function getJson(url, headers) {
     return { status: r.status, json };
   } catch (e) { return { status: 0, json: null, error: String(e.message || e) }; }
 }
-const YT_ENDPOINTS = new Set(['search', 'videos', 'playlistItems']);   // the only YouTube calls the app makes
+const YT_ENDPOINTS = new Set(['search', 'videos', 'playlistItems', 'channels']);   // the only YouTube calls the app makes
 ipcMain.handle('yt:get', async (_e, p, params) => {
   if (!YT_ENDPOINTS.has(p)) return { status: 0, error: 'blocked' };
   const key = await readKey();
@@ -185,16 +186,19 @@ ipcMain.handle('http:json', (_e, url, params) => {
 });
 
 // ---------- window ----------
-const ALLOWED_ICONS = new Set(['icon-prince', 'icon-music', 'icon-ear', 'icon-city']);
-function iconPath(name) { return path.join(__dirname, 'assets', (ALLOWED_ICONS.has(name) ? name : 'icon-prince') + '.png'); }
+function iconPath() { return path.join(__dirname, 'assets', 'icon.png'); }
 
+function readSettings() { try { return JSON.parse(fs.readFileSync(path.join(DATA, FILES.settings), 'utf8')) || {}; } catch { return {}; } }
+const startsStudio = () => readSettings().view === 'studio';
 function startsDark() {
   try { return !!JSON.parse(fs.readFileSync(path.join(DATA, FILES.settings), 'utf8')).dark; } catch { return false; }
 }
 
 function createWindow() {
+  const studio = startsStudio(); if (studio) mode = 'studio';
   win = new BrowserWindow({
-    width: WIDTH.full, height: FULL_HEIGHT, useContentSize: true, resizable: false, maximizable: false, fullscreenable: false,
+    width: studio ? STUDIO.w : WIDTH.full, height: studio ? STUDIO.h : FULL_HEIGHT, useContentSize: true,
+    resizable: studio, maximizable: studio, fullscreenable: false, minWidth: studio ? STUDIO.minW : undefined, minHeight: studio ? STUDIO.minH : undefined,
     autoHideMenuBar: true, title: "yPlayr", backgroundColor: startsDark() ? '#1b1b1f' : '#ffffff', icon: iconPath(),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false,
       sandbox: true, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false },
@@ -209,7 +213,14 @@ function createWindow() {
 
 function resize(m, h) {
   if (!win) return;
+  const wasStudio = mode === 'studio';
   mode = m;
+  if (m === 'studio') {
+    win.setResizable(true); win.setMaximizable(true); win.setMinimumSize(STUDIO.minW, STUDIO.minH);
+    if (!wasStudio) win.setContentSize(STUDIO.w, STUDIO.h);
+    return;
+  }
+  if (wasStudio) { if (win.isMaximized()) win.unmaximize(); win.setMinimumSize(0, 0); win.setMaximizable(false); }
   const height = m === 'full' ? FULL_HEIGHT : Math.max(40, Math.min(Math.round(h || 140), FULL_HEIGHT));
   win.setResizable(true);
   win.setContentSize(WIDTH[m], height);
@@ -217,10 +228,6 @@ function resize(m, h) {
 }
 ipcMain.handle('win:mode', (_e, m, h) => resize(m, h));
 ipcMain.handle('win:pin', (_e, on) => { if (win) win.setAlwaysOnTop(!!on, 'floating'); });
-ipcMain.handle('win:icon', (_e, name) => {
-  const img = nativeImage.createFromPath(iconPath(name));
-  if (win && !img.isEmpty()) win.setIcon(img);
-});
 
 // ---------- files (export / import a backup) ----------
 ipcMain.handle('file:export', async (_e, name, text) => {
@@ -301,13 +308,19 @@ app.whenReady().then(async () => {
   buildMenu(); createWindow(); buildTray(); registerShortcuts();
   updateThumbar(false);
   autoUpdater.autoDownload = false;
-  autoUpdater.checkForUpdates().catch(() => {});
+  if (readSettings().autoUpdateCheck !== false) autoUpdater.checkForUpdates().catch(() => {});
   autoUpdater.on('update-available', info => {
     if (win) win.webContents.send('update:available', info.version);
   });
   autoUpdater.on('update-downloaded', () => {
     if (win) win.webContents.send('update:ready');
   });
+});
+// "Check for Updates…" in Settings: 'available' (with the version), 'none', or 'error'
+ipcMain.handle('update:check', async () => {
+  try { const r = await autoUpdater.checkForUpdates(); const v = r && r.updateInfo && r.updateInfo.version;
+    return v && v !== app.getVersion() && r.isUpdateAvailable ? { status: 'available', version: v } : { status: 'none', version: app.getVersion() }; }
+  catch { return { status: 'error' }; }
 });
 ipcMain.handle('update:download', () => autoUpdater.downloadUpdate());
 ipcMain.handle('update:install', () => autoUpdater.quitAndInstall());

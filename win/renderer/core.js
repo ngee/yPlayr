@@ -12,10 +12,15 @@
   // Backups are untrusted input: ids must look like YouTube ids, thumbnails must come from YouTube's image servers.
   const isVideoId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
   const safeThumb = u => (typeof u === 'string' && /^https:\/\/[a-z0-9-]+\.ytimg\.com\//i.test(u)) ? u : null;
+  const isChannelId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
   const text = (s, max) => String(s == null ? '' : s).slice(0, max || 300);
   function cleanTrack(t) {
     t = t || {};
-    return { id: t.id, title: text(t.title), channel: text(t.channel), thumbnail: safeThumb(t.thumbnail) };
+    const out = { id: t.id, title: text(t.title), channel: text(t.channel), thumbnail: safeThumb(t.thumbnail) };
+    // Optional extras, same keys as the macOS app's backup: song length in seconds and the YouTube channel id.
+    if (Number.isFinite(t.duration) && t.duration >= 0 && t.duration < 86400) out.duration = Math.floor(t.duration);
+    if (isChannelId(t.channelID)) out.channelID = t.channelID;
+    return out;
   }
   const goodTracks = list => (Array.isArray(list) ? list : []).filter(t => t && isVideoId(t.id)).map(cleanTrack);
   const songKey = t => (t.title + '|' + t.channel).toLowerCase().trim();
@@ -136,6 +141,11 @@
       const p = this.playlists.find(x => x.id === id);
       if (p && name.trim()) { p.name = name.trim(); this.changed(); }
     }
+    /** Moves a list to a new position (drag your lists in the sidebar). `to` = final index. */
+    movePlaylist(from, to) {
+      if (from === to || from < 0 || to < 0 || from >= this.playlists.length || to >= this.playlists.length) return;
+      const [p] = this.playlists.splice(from, 1); this.playlists.splice(to, 0, p); this.changed();
+    }
     deleteList(id) { this.playlists = this.playlists.filter(p => p.id !== id); this.changed(); }
     /** Adds a song to a list. Returns false if the list already has it (it still leaves Favorites). */
     add(t, id) {
@@ -177,6 +187,19 @@
       const a = this._arr(ref); if (!a || from === to) return;
       const [x] = a.splice(from, 1); a.splice(to, 0, x); this.changed();
     }
+  }
+
+  /** ISO 8601 duration ("PT1H2M30S", "PT3M45S", "PT45S") to seconds; null if it is not one. */
+  function parseDuration(s) {
+    const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(s || '');
+    if (!m || (!m[1] && !m[2] && !m[3])) return null;
+    return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+  }
+  /** 215 -> "3:35", 3725 -> "1:02:05", unknown -> "" */
+  function formatDuration(s) {
+    if (!Number.isFinite(s) || s < 0) return '';
+    const n = Math.floor(s), h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), sec = n % 60;
+    return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`;
   }
 
   // ---------- Links, titles, lyrics ----------
@@ -234,6 +257,8 @@
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  // channel pictures come from Google's image hosts only
+  const safeImage = u => (typeof u === 'string' && /^https:\/\/[a-z0-9-]+\.(ytimg|ggpht|googleusercontent)\.com\//i.test(u)) ? u : null;
   const thumb = th => (th && ((th.medium || th.default || {}).url)) || null;
 
   /** `call(path, params)` returns parsed JSON (the main process adds the API key) or throws. */
@@ -257,7 +282,10 @@
             if (rr.blocked && rr.blocked.includes(region())) continue;
             if (rr.allowed && !rr.allowed.includes(region())) continue;
           }
-          byID.set(v.id, { id: v.id, title: decodeHTML(v.snippet.title), channel: decodeHTML(v.snippet.channelTitle), thumbnail: thumb(v.snippet.thumbnails) });
+          const track = { id: v.id, title: decodeHTML(v.snippet.title), channel: decodeHTML(v.snippet.channelTitle), thumbnail: thumb(v.snippet.thumbnails) };
+          const d = parseDuration(cd.duration); if (d != null) track.duration = d;
+          if (isChannelId(v.snippet.channelId)) track.channelID = v.snippet.channelId;
+          byID.set(v.id, track);
         }
       }
       return wanted.map(id => byID.get(id)).filter(Boolean);
@@ -289,9 +317,39 @@
         const tracks = await playable([id]);
         return { tracks, hidden: 1 - tracks.length };
       },
+      /** Lengths (seconds) of songs we only know by id (older saved songs). 1 quota unit per 50 videos. */
+      async durations(ids) {
+        const out = {};
+        for (let i = 0; i < ids.length; i += 50) {
+          const r = await call('videos', { part: 'contentDetails', id: ids.slice(i, i + 50).join(',') });
+          for (const v of r.items || []) { const d = parseDuration(v.contentDetails && v.contentDetails.duration); if (d != null) out[v.id] = d; }
+        }
+        return out;
+      },
+      /** Channel of a video we only know by id. 1 quota unit. */
+      async channelID(videoId) {
+        const r = await call('videos', { part: 'snippet', id: videoId });
+        const c = r.items && r.items[0] && r.items[0].snippet && r.items[0].snippet.channelId;
+        return isChannelId(c) ? c : null;
+      },
+      /** Name, picture and follower count of a channel. 1 quota unit. */
+      async artistInfo(channelId) {
+        const r = await call('channels', { part: 'snippet,statistics', id: channelId });
+        const i = r.items && r.items[0]; if (!i) return null;
+        const st = i.statistics || {};
+        const subs = st.hiddenSubscriberCount ? null : (st.subscriberCount != null && Number.isFinite(+st.subscriberCount) ? +st.subscriberCount : null);
+        return { name: decodeHTML(i.snippet.title), image: safeImage(thumb(i.snippet.thumbnails)), subscribers: subs };
+      },
+      /** The most viewed playable videos of a channel (one search: 100 quota units, like a normal search). */
+      async channelTop(channelId) {
+        const r = await call('search', { part: 'id', channelId, type: 'video', order: 'viewCount', videoEmbeddable: 'true', maxResults: '30' });
+        const ids = (r.items || []).map(i => i.id && i.id.videoId).filter(Boolean);
+        const tracks = await playable(ids);
+        return { tracks, hidden: ids.length - tracks.length };
+      },
     };
   }
 
-  const api = { isVideoId, safeThumb, Library, parseLink, splitTitle, parseLRC, sameSong, makeYouTube, decodeHTML, uuid, cleanTrack };
+  const api = { isVideoId, safeThumb, Library, parseLink, splitTitle, parseLRC, sameSong, makeYouTube, decodeHTML, uuid, cleanTrack, parseDuration, formatDuration };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Core = api;
 })(typeof window !== 'undefined' ? window : globalThis);

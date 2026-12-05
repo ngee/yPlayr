@@ -1,7 +1,7 @@
 # yPlayr for Windows
 
-Windows port of the macOS app: searches YouTube (your own YouTube Data API v3 key) and plays through
-YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink / Bosch themes, queue,
+Windows version of the macOS app, with the same two views (**Studio** and the **Small player**): searches YouTube (your own YouTube Data API v3 key) and plays through
+YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Ten pink colours (light, dark or follow Windows), song lengths, repeat off / all / one, artist pages, drag and drop, queue,
 favorites and lists, lyrics (LRCLIB), autoplay, sleep timer, mini and rolled-up modes, backup/restore.
 Built with Electron; no build step.
 
@@ -37,6 +37,22 @@ your machine, and your API key stays in your Keychain (macOS) or is encrypted fo
 The app only talks to the services it needs to play music: YouTube (your searches, using your own API key, and the
 official player) and, for lyrics, the free community database LRCLIB, which receives just the song title and artist.
 Nothing else leaves your computer, and nothing is sent to the author.
+
+## The two views (new in 1.2.0)
+
+Switch with the **Studio / Small Player** button at the bottom, or **Ctrl+Alt+1** (Small player) and **Ctrl+Alt+2** (Studio).
+The app remembers your choice.
+
+- **Studio:** a resizable window with a sidebar (Home, Search, Library, your lists), pages for Home, search results, lists and
+  artists, the queue and lyrics on the right, and the player along the bottom. Drag a song onto a list in the sidebar to add
+  it, and drag your lists to put them in your own order.
+- **Artist pages:** click an artist name (or right-click a song, then *Go to artist*) for the channel's picture, followers and top songs.
+- **Small player:** the original compact window (full, Mini and rolled-up).
+- **Also new:** song lengths in all lists, repeat that cycles off / all songs / this song, Light / Dark / System mode,
+  and a tabbed Settings window (General, API Key, Backup, Shortcuts) with an update check.
+
+The Mac app's lyrics translator is not part of the Windows version: it relies on Apple's on-device Translation, which has no
+Windows equivalent that keeps your lyrics on your PC.
 
 ## Feedback and feature requests
 

@@ -207,3 +207,10 @@
 "Check for updates automatically" = "Güncellemeleri otomatik denetle";
 "Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default." = "yPlayr ayda bir kez GitHub'a daha yeni bir sürüm olup olmadığını sorar. GitHub IP adresinizi görebilir; başka hiçbir şey gönderilmez. Varsayılan olarak açıktır.";
 "Dismiss" = "Kapat";
+"Shortcuts" = "Kısayollar";
+"Could not load this artist." = "Bu sanatçı yüklenemedi.";
+"Play similar" = "Benzer şarkıları çal";
+"No similar songs found." = "Benzer şarkı bulunamadı.";
+"%lld similar songs added" = "%lld benzer şarkı eklendi";
+"Update v%@ available — click to download" = "v%@ güncellemesi mevcut — indirmek için tıklayın";
+"Update ready — click to restart and install" = "Güncelleme hazır — yeniden başlatıp yüklemek için tıklayın";

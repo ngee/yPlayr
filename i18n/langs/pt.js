@@ -208,4 +208,11 @@ module.exports = { code: 'pt', name: 'Português', t: {
   "Check for updates automatically": "Procurar atualizações automaticamente",
   "Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default.": "Uma vez por mês, o yPlayr pergunta ao GitHub se existe uma versão mais recente. O GitHub pode ver o seu endereço IP; mais nada é enviado. Ativado por predefinição.",
   "Dismiss": "Dispensar",
+  "Shortcuts": "Atalhos",
+  "Could not load this artist.": "Não foi possível carregar este artista.",
+  "Play similar": "Reproduzir semelhantes",
+  "No similar songs found.": "Nenhuma música semelhante encontrada.",
+  "%lld similar songs added": "%lld músicas semelhantes adicionadas",
+  "Update v%@ available — click to download": "Atualização v%@ disponível: clique para transferir",
+  "Update ready — click to restart and install": "Atualização pronta: clique para reiniciar e instalar",
 } };

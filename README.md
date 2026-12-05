@@ -2,7 +2,7 @@
 
 A small personal YouTube music player: it searches with your own YouTube Data API key and plays through
 YouTube's official embedded player, shown as a tiny 4 cm x 2 cm picture. Pink themes, light and dark mode.
-The Mac app has two views you can switch between: **Studio** (a full window with sidebar, search, lists, queue and lyrics)
+Both apps have two views you can switch between: **Studio** (a full window with sidebar, search, lists, queue and lyrics)
 and the original **Small player**.
 
 ## Download
@@ -71,7 +71,7 @@ Nothing else leaves your computer, and nothing is sent to the author.
 | Platform | Folder | Built with | Start here |
 | --- | --- | --- | --- |
 | macOS 14+ | [`mac/`](mac/) | Swift / SwiftUI | `mac/README.md` (`./build.sh`); Studio + Small player views, dark mode, lyrics translation (macOS 15+) |
-| Windows 11 | [`win/`](win/) | Electron | Installer from the Releases page (no Node.js needed), or `win/README.md` (`start.bat`) |
+| Windows 11 | [`win/`](win/) | Electron | Studio + Small player views, dark mode, artist pages; installer from the Releases page (no Node.js needed), or `win/README.md` (`start.bat`) |
 
 Both apps are called **yPlayr**, are versioned separately (`mac/VERSION` is 1.4.0; the Windows version is in `win/package.json`), and use the same library backup
 format (File -> Export Library on one, Import on the other). The API key is never in the source.

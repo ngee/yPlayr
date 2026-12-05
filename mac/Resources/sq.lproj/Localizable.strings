@@ -207,3 +207,10 @@
 "Check for updates automatically" = "Kontrollo automatikisht për përditësime";
 "Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default." = "Një herë në muaj yPlayr pyet GitHub-in nëse ekziston një version më i ri. GitHub e sheh adresën tënde IP; nuk dërgohet asgjë tjetër. E aktivizuar si parazgjedhje.";
 "Dismiss" = "Mbyll";
+"Shortcuts" = "Shkurtore";
+"Could not load this artist." = "Ky artist nuk mund të ngarkohej.";
+"Play similar" = "Luaj këngë të ngjashme";
+"No similar songs found." = "Nuk u gjetën këngë të ngjashme.";
+"%lld similar songs added" = "%lld këngë të ngjashme u shtuan";
+"Update v%@ available — click to download" = "Përditësimi v%@ është i disponueshëm — kliko për ta shkarkuar";
+"Update ready — click to restart and install" = "Përditësimi është gati — kliko për të rinisur dhe instaluar";

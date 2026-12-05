@@ -1,6 +1,6 @@
 // Self-test for the non-UI logic. Run with: npm test   (no network, no files touched)
 const assert = require('node:assert');
-const { Library, parseLink, splitTitle, parseLRC, makeYouTube } = require('../renderer/core.js');
+const { Library, parseLink, splitTitle, parseLRC, makeYouTube, parseDuration, formatDuration, cleanTrack } = require('../renderer/core.js');
 
 let failures = 0;
 function check(ok, what) { console.log(ok ? '  ok   ' : '  FAIL ', what); if (!ok) failures++; }
@@ -128,6 +128,38 @@ console.log('YouTube API: playability filter (fake server)');
   check(evil.favorites[1].thumbnail.startsWith('https://i.ytimg.com/'), 'YouTube thumbnail kept');
   check(/^[A-Za-z0-9_-]+$/.test(evil.playlists[0].id) && evil.playlists[0].tracks.length === 0, 'odd list id replaced, bad track dropped');
   check(evil.stats.size === 0 && evil.searches.join() === 'ok', 'bad stats and searches dropped');
+
+  console.log('Song lengths, artists (new in 1.2)');
+  check(parseDuration('PT1H2M30S') === 3750 && parseDuration('PT3M45S') === 225 && parseDuration('PT45S') === 45, 'ISO durations parsed');
+  check(parseDuration('P1D') === null && parseDuration(undefined) === null && parseDuration('PT') === null, 'odd durations rejected');
+  check(formatDuration(215) === '3:35' && formatDuration(3725) === '1:02:05' && formatDuration(undefined) === '', 'durations formatted');
+  const ct = cleanTrack({ id: 'abc', title: 'x', duration: 200.7, channelID: 'UCabc_1' });
+  check(ct.duration === 200 && ct.channelID === 'UCabc_1', 'length and channel kept on a song');
+  const bad = cleanTrack({ id: 'abc', title: 'x', duration: -5, channelID: '<script>' });
+  check(bad.duration === undefined && bad.channelID === undefined, 'bad length / channel id dropped');
+  const macSong = new Library({ favorites: [{ id: 'm1', title: 'T', channel: 'C', duration: 187, channelID: 'UCmac' }], playlists: [] });
+  check(macSong.favorites[0].duration === 187 && JSON.parse(macSong.exportData()).favorites[0].channelID === 'UCmac', 'Mac backup lengths/channels round-trip');
+  const yt2 = makeYouTube(async (path, p) => {
+    if (path === 'search') return { items: [{ id: { videoId: 'a1' } }] };
+    if (path === 'channels') return { items: [{ snippet: { title: 'Band &amp; Co', thumbnails: { medium: { url: 'https://yt3.ggpht.com/x' } } }, statistics: { subscriberCount: '12345' } }] };
+    if (p.part === 'contentDetails') return { items: [{ id: 'a1', contentDetails: { duration: 'PT2M10S' } }] };
+    if (p.part === 'snippet') return { items: [{ snippet: { channelId: 'UCband' } }] };
+    return { items: [{ id: 'a1', snippet: { title: 'S', channelTitle: 'Band', channelId: 'UCband', thumbnails: {} }, status: { embeddable: true }, contentDetails: { duration: 'PT3M5S' } }] };
+  }, { region: () => 'US', blocked: () => [] });
+  const sr = await yt2.search('x');
+  check(sr.tracks[0].duration === 185 && sr.tracks[0].channelID === 'UCband', 'search results carry length and channel id');
+  check((await yt2.durations(['a1'])).a1 === 130, 'durations lookup');
+  check((await yt2.channelID('a1')) === 'UCband', 'channel of a video');
+  const ai = await yt2.artistInfo('UCband');
+  check(ai.name === 'Band & Co' && ai.subscribers === 12345 && ai.image.startsWith('https://yt3.ggpht.com/'), 'artist info');
+  check((await yt2.channelTop('UCband')).tracks.length === 1, 'channel top songs');
+
+  console.log('Reorder lists');
+  const rl = new Library(); const l1 = rl.createList('A'), l2 = rl.createList('B'), l3 = rl.createList('C');
+  rl.movePlaylist(2, 0);
+  check(rl.playlists.map(p => p.name).join('') === 'CAB', 'list moved to the front');
+  rl.movePlaylist(0, 5); rl.movePlaylist(-1, 0);
+  check(rl.playlists.map(p => p.name).join('') === 'CAB', 'out-of-range moves are ignored');
 
   console.log(failures === 0 ? '\nALL TESTS PASSED' : '\n' + failures + ' TEST(S) FAILED');
   process.exit(failures === 0 ? 0 : 1);
