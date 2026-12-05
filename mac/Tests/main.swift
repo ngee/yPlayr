@@ -115,6 +115,27 @@ func track(_ id: String, _ title: String? = nil, _ ch: String = "C") -> Track {
     check(sec.playlists.first?.tracks.isEmpty == true, "unsafe ids are dropped inside lists too")
     check((try? sec.importData(Data(count: 26_000_000))) == nil, "oversized backup file is refused")
 
+    print("Update check")
+    check(UpdateCheck.parseVersion("1.2.1") == [1, 2, 1] && UpdateCheck.parseVersion("mac-v1.10.0") == [1, 10, 0], "versions are read, with or without the mac-v prefix")
+    check(UpdateCheck.parseVersion("1.2.x") == nil && UpdateCheck.parseVersion("") == nil && UpdateCheck.parseVersion("1..2") == nil && UpdateCheck.parseVersion("1.2.3.4.5") == nil, "malformed versions are rejected")
+    check(UpdateCheck.isNewer("1.2.1", than: "1.2.0") && UpdateCheck.isNewer("1.10.0", than: "1.9.9") && UpdateCheck.isNewer("2.0", than: "1.99.99"), "newer versions are detected numerically")
+    check(!UpdateCheck.isNewer("1.2.1", than: "1.2.1") && !UpdateCheck.isNewer("1.2", than: "1.2.0") && !UpdateCheck.isNewer("1.2.0", than: "1.2.1"), "same or older is not an update")
+    check(!UpdateCheck.isNewer("garbage", than: "1.0.0"), "unreadable version is never an update")
+    check(UpdateCheck.isTrusted(URL(string: "https://github.com/ngee/yPlayr/releases/tag/mac-v1.2.1")!), "release page on our repo is trusted")
+    check(!UpdateCheck.isTrusted(URL(string: "https://evil.example/ngee/yPlayr/releases/x")!) && !UpdateCheck.isTrusted(URL(string: "http://github.com/ngee/yPlayr/releases/x")!) && !UpdateCheck.isTrusted(URL(string: "https://github.com/someone/else/releases/x")!), "other sites, plain http and other repos are not trusted")
+    let feed = #"""
+    [{"tag_name":"mac-v9.9.9","html_url":"https://github.com/ngee/yPlayr/releases/tag/mac-v9.9.9","draft":true},
+     {"tag_name":"mac-v8.0.0","html_url":"https://github.com/ngee/yPlayr/releases/tag/mac-v8.0.0","prerelease":true},
+     {"tag_name":"mac-v7.0.0","html_url":"https://evil.example/ngee/yPlayr/releases/tag/mac-v7.0.0"},
+     {"tag_name":"v1.1.3","html_url":"https://github.com/ngee/yPlayr/releases/tag/v1.1.3"},
+     {"tag_name":"mac-v1.2.0","html_url":"https://github.com/ngee/yPlayr/releases/tag/mac-v1.2.0","body":"old"},
+     {"tag_name":"mac-v1.10.0","html_url":"https://github.com/ngee/yPlayr/releases/tag/mac-v1.10.0","body":"new"},
+     {"tag_name":"mac-v1.9.9","html_url":"https://github.com/ngee/yPlayr/releases/tag/mac-v1.9.9"}]
+    """#
+    let best = UpdateCheck.newest(from: Data(feed.utf8))
+    check(best?.version == "1.10.0" && best?.notes == "new", "newest usable Mac release is chosen (drafts, pre-releases, Windows tags and foreign links skipped)")
+    check(UpdateCheck.newest(from: Data("not json".utf8)) == nil && UpdateCheck.newest(from: Data("[]".utf8)) == nil, "garbage or empty feed gives no update")
+
     print("Song lengths")
     check(YouTubeAPI.parseDuration("PT3M45S") == 225, "3:45")
     check(YouTubeAPI.parseDuration("PT1H2M30S") == 3750, "1:02:30")

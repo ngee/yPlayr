@@ -24,6 +24,9 @@ struct YMusicApp: App {
         .windowToolbarStyle(.unified)
         .windowResizability(.contentSize)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button(L("Check for Updates…")) { UpdatePrompt.run() }
+            }
             CommandMenu(L("Settings")) {
                 SettingsLink { Text(L("Settings…")) }
                 Divider()

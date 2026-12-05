@@ -24,6 +24,7 @@ struct StudioView: View {
     @State private var showInspector = false
     @State private var inspectorTab = 0           // 0 up next, 1 lyrics
     @State private var pinned = false
+    @StateObject private var updates = UpdateStore()
 
     @State private var query = ""
     @State private var results: [Track] = []
@@ -114,6 +115,21 @@ struct StudioView: View {
         .frame(minWidth: 1000, minHeight: 560)
         .onAppear { player.setVideoHeight(PlayerController.videoHeight) }
         .onAppear { player.onNotice = { show($0) } }
+        .task { await updates.checkIfDue() }
+        .overlay(alignment: .top) {
+            if let r = updates.notice {
+                HStack(spacing: 10) {
+                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(theme.color)
+                    Text(L("yPlayr %@ is available", r.version)).font(.callout)
+                    Button(L("Download")) { updates.download() }.buttonStyle(.borderedProminent).controlSize(.small)
+                    Button { updates.dismiss() } label: { Image(systemName: "xmark") }
+                        .buttonStyle(.plain).help(L("Dismiss")).accessibilityLabel(L("Dismiss"))
+                }
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .background(.regularMaterial, in: Capsule()).shadow(radius: 4)
+                .padding(.top, 10).transition(.opacity)
+            }
+        }
         .sheet(isPresented: $askLanguage) { LanguagePickerView() }
         .background(WindowAccessor { $0.level = pinned ? .floating : .normal })
         .overlay(alignment: .bottom) {

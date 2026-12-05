@@ -194,3 +194,16 @@
 "%@ subscribers" = "%@ abonnés";
 "Top songs" = "Titres populaires";
 "Show all %lld" = "Tout afficher (%lld)";
+"Check for Updates…" = "Rechercher des mises à jour…";
+"You're up to date" = "Vous êtes à jour";
+"yPlayr %@ is the newest version." = "yPlayr %@ est la version la plus récente.";
+"yPlayr %@ is available" = "yPlayr %@ est disponible";
+"You have version %@." = "Vous avez la version %@.";
+"Download" = "Télécharger";
+"Not now" = "Plus tard";
+"Couldn't check for updates" = "Impossible de rechercher des mises à jour";
+"Check your internet connection and try again." = "Vérifiez votre connexion Internet et réessayez.";
+"Updates" = "Mises à jour";
+"Check for updates automatically" = "Rechercher automatiquement les mises à jour";
+"Once a month, yPlayr asks GitHub whether a newer version exists. GitHub can see your IP address; nothing else is sent. On by default." = "Une fois par mois, yPlayr demande à GitHub s'il existe une version plus récente. GitHub peut voir votre adresse IP ; rien d'autre n'est envoyé. Activé par défaut.";
+"Dismiss" = "Ignorer";
