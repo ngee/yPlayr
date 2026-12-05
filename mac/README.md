@@ -49,6 +49,11 @@ GitHub can see your IP address like any website. The app never downloads or inst
 button opens the release page in your browser.
 Nothing else leaves your computer, and nothing is sent to the author.
 
+Since version 1.3.1 the Mac app runs in the macOS App Sandbox: it can only use its own private folder, the internet,
+and files you pick yourself in the Export / Import dialogs, not the rest of your Mac. **Updating from an older version:**
+the sandboxed app keeps its data in its own folder, so it starts empty. Before updating, use Settings → Backup → Export in
+the old version, then Import in the new one (your API key is found automatically).
+
 ## Feedback and feature requests
 
 Ideas, wishes and bug reports are welcome. Open an issue in the **Issues** tab of this repository and pick

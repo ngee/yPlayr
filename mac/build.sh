@@ -1,12 +1,12 @@
 #!/bin/zsh
 # Builds "yPlayr.app" and refreshes the copy on your Desktop.
-# Usage: ./build.sh          build + update Desktop copy
+# Usage: ./build.sh          build (sandboxed) + update Desktop copy
 #        ./build.sh run      ...and open it afterwards
 set -e
 cd "$(dirname "$0")"
 VERSION=$(cat VERSION)
 swift build -c release
-APP="yPlayr.app"
+APP="${APP_NAME:-yPlayr.app}"      # APP_NAME=... builds a differently named copy and skips the Desktop step
 rm -rf "$APP" && mkdir -p "$APP"/Contents/MacOS "$APP"/Contents/Resources
 cp .build/release/YMusic "$APP"/Contents/MacOS/YMusic
 cp -R Resources/* "$APP"/Contents/Resources/
@@ -30,9 +30,15 @@ PL
 # Sign with a stable identity if one exists: the Keychain ties "Always Allow" to the app's code
 # signature, and an ad-hoc signature changes on every build (-> password prompt on every launch).
 IDENTITY=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development:[^"]*\)".*/\1/p' | head -1)
-codesign --force --sign "${IDENTITY:--}" "$APP"
+# App Sandbox + hardened runtime (yPlayr.entitlements). NO_SANDBOX=1 builds the old unsandboxed app.
+if [ -n "$NO_SANDBOX" ]; then
+  codesign --force --sign "${IDENTITY:--}" "$APP"
+else
+  codesign --force --options runtime --entitlements yPlayr.entitlements --sign "${IDENTITY:--}" "$APP"
+fi
 echo "Built $APP"
 
+[ -n "$APP_NAME" ] && exit 0
 # Refresh the Desktop copy (quit the running app first so it isn't replaced under its feet)
 DESK="$HOME/Desktop/yPlayr.app"
 WAS_RUNNING=0
