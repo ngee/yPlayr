@@ -549,7 +549,7 @@ function renderPage(keep) {
   else if (p.kind === 'home') html = homeHTML();
   else if (p.kind === 'search') html = `<h1 class="ph1">${T('Search')}</h1><div class="searchbox"><span class="muted">${svg('search', 'width="16" height="16"')}</span>
       <input id="sQuery" type="text" placeholder="${esc(T('Search YouTube music'))}" value="${esc(S.query)}" autocomplete="off" spellcheck="false">
-      <span class="spin" id="sSpin" ${S.searching ? '' : 'hidden'}></span></div><div id="sres"></div>`;
+      <span class="spin" id="sSpin" ${S.searching ? '' : 'hidden'}></span><span class="kbd">Ctrl+F</span></div><div id="sres"></div>`;
   else if (p.kind === 'list') html = listPageHTML(p.ref);
   else if (p.kind === 'artist') html = artistHTML();
   el.innerHTML = html; el.scrollTop = top;
