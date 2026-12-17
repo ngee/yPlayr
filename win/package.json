@@ -5,7 +5,7 @@
   "description": "yPlayr: a small personal YouTube music player (Windows)",
   "main": "main.js",
   "author": "ngee",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "start": "electron .",

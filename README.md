@@ -88,6 +88,10 @@ English (default), Français, Deutsch, Italiano, Español, Português (Portugal)
 first start and remembers the choice (globe button in the footer to change it). All texts live in `i18n/strings.js`
 plus one file per extra language in `i18n/langs/`; run `node i18n/generate.js` after editing them.
 
+## Licence
+
+MIT, see `LICENSE`.
+
 ---
 
 Enjoy, and have fun!
