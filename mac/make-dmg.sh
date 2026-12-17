@@ -13,7 +13,7 @@ trap 'rm -rf "$STAGE"' EXIT
 ditto --norsrc --noextattr --noqtn "$APP" "$STAGE/$APP"          # clean copy, no Finder metadata
 ln -s /Applications "$STAGE/Applications"
 cat > "$STAGE/Read me first.txt" <<TXT
-yPlayr $VERSION for macOS (14 or newer)
+yPlayr $VERSION for macOS (15 or newer)
 
 ABOUT
 yPlayr is a small, quiet companion for the music you already love on YouTube. There is no need to open

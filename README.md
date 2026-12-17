@@ -7,7 +7,7 @@ and the original **Small player**.
 
 ## Download
 
-- **macOS 15+:** [yPlayr for macOS 1.4.0 (dmg)](https://github.com/ngee/yPlayr/releases/tag/mac-v1.4.0). Open it and drag yPlayr onto Applications; right-click, Open the first time.
+- **macOS 15+:** [yPlayr for macOS 1.4.1 (dmg)](https://github.com/ngee/yPlayr/releases/tag/mac-v1.4.1). Open it and drag yPlayr onto Applications; right-click, Open the first time.
 - **Windows 11:** [latest Windows installer](https://github.com/ngee/yPlayr/releases/latest).
 
 ## Lyrics and lyrics translator
@@ -73,7 +73,7 @@ Nothing else leaves your computer, and nothing is sent to the author.
 | macOS 15+ | [`mac/`](mac/) | Swift / SwiftUI | `mac/README.md` (`./build.sh`); Studio + Small player views, dark mode, lyrics translation (macOS 15+) |
 | Windows 11 | [`win/`](win/) | Electron | Studio + Small player views, dark mode, artist pages; installer from the Releases page (no Node.js needed), or `win/README.md` (`start.bat`) |
 
-Both apps are called **yPlayr**, are versioned separately (`mac/VERSION` is 1.4.0; the Windows version is in `win/package.json`), and use the same library backup
+Both apps are called **yPlayr**, are versioned separately (`mac/VERSION` is 1.4.1; the Windows version is in `win/package.json`), and use the same library backup
 format (File -> Export Library on one, Import on the other). The API key is never in the source.
 
 ## Feedback and feature requests
