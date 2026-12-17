@@ -60,7 +60,7 @@ Please never include your API key in an issue.
 
 ## Build and update
 
-Requires Xcode (command-line tools) and macOS 14 or newer.
+Requires Xcode (command-line tools) and macOS 15 or newer.
 
 ```
 ./build.sh          # builds yPlayr.app and replaces ~/Desktop/yPlayr.app (restarts it if it was running)
